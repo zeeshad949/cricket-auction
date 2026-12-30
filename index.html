@@ -1431,9 +1431,9 @@
           <span class="timer-clock" id="timerClock">15s</span>
           <span class="timer-call" id="timerCall">READY • 15s TIMER</span>
         </div>
-        <div class="timer-ctrls admin-only">
+        <div class="timer-ctrls admin-only" id="timerAdminCtrls">
           <button class="btn btn-sm btn-toggle-start" id="timerToggleBtn" onclick="toggleAuctionTimer()">▶ Start</button>
-          <button class="btn btn-sm btn-glass" onclick="resetAuctionTimer()">↺ 15s</button>
+          <button class="btn btn-sm btn-glass" id="timerResetBtn" onclick="resetAuctionTimer()">↺ 15s</button>
         </div>
         <div class="timer-clock-right" id="timerClockRight">15s</div>
       </div>
@@ -2155,6 +2155,7 @@ let lastTimerEndAt = 0;
 let lastAnnouncedPhase = "";
 
 function toggleAuctionTimer() {
+  if (!IS_ADMIN) return;
   if (auctionRunning) {
     stopAuctionTimer();
   } else {
@@ -2195,8 +2196,9 @@ function stopAuctionTimer() {
 }
 
 function resetAuctionTimer() {
+  if (!IS_ADMIN) return;
   auctionRunning = false;
-  if (!IS_ADMIN || !state.currentPlayerId) return;
+  if (!state.currentPlayerId) return;
   state.liveBid.timerEndAt = Date.now() + 15000;
   state.liveBid.timerPaused = true;
   state.liveBid.timerRem = 15;
@@ -2778,6 +2780,11 @@ function applyRoleVisibility() {
   }
   document.getElementById("ownerDeck").style.display = IS_OWNER ? "block" : "none";
   document.getElementById("viewerBar").style.display = IS_VIEWER ? "block" : "none";
+  const tCtrls = document.getElementById("timerAdminCtrls");
+  if (tCtrls) {
+    tCtrls.style.display = IS_ADMIN ? "inline-flex" : "none";
+    tCtrls.querySelectorAll("button").forEach(b => { b.disabled = !IS_ADMIN; });
+  }
 }
 
 function renderDashboard() {
@@ -3758,9 +3765,9 @@ function renderAuditLog() {
     box.innerHTML = '<div style="color:#64748b;text-align:center;padding:8px;">No audit events recorded yet.</div>';
     return;
   }
-  const orderedLogs = logs.slice().reverse();
+  const orderedLogs = logs.slice().sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
   box.innerHTML = orderedLogs.map(ev => {
-    const t = new Date(ev.at || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const t = new Date(ev.at || Date.now()).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
     const tagCls = ev.type === "sold" ? "sold" : (ev.type === "unsold" ? "unsold" : (ev.type === "undo" ? "undo" : "bid"));
     return `
       <div class="audit-item">
