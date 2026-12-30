@@ -1,0 +1,3465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cricket Mega Auction — Live P2P Edition</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root {
+    --bg-dark-1: #060d24;
+    --bg-dark-2: #0c193f;
+    --bg-page: #edf2f8;
+    --card-bg: #ffffff;
+
+    --gold-100: #fff8db;
+    --gold-300: #fde07a;
+    --gold-400: #f5c542;
+    --gold-500: #d99b16;
+    --gold-600: #9a6704;
+
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #d8e2f0;
+    --line-soft: #eef3f9;
+
+    /* Team A: Royal Blue */
+    --a-dark: #0a3673; --a-mid: #1d6fe0; --a-light: #edf5ff; --a-badge: #d4e8ff; --a-text: #092e63;
+    /* Team B: Emerald Green */
+    --b-dark: #0b5734; --b-mid: #169458; --b-light: #ebf9f1; --b-badge: #c8f2dc; --b-text: #084428;
+    /* Team C: Teal */
+    --c-dark: #064e3b; --c-mid: #0d9488; --c-light: #ecfdf5; --c-badge: #ccfbf1; --c-text: #115e59;
+
+    --teal: #0b6352; --teal-light: #e8f7f3; --teal-border: #8ad3c3;
+    --danger: #dc2626; --danger-light: #fee2e2;
+    --ok: #15803d; --ok-light: #dcfce7;
+
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow-sm: 0 2px 8px rgba(6, 13, 36, 0.06);
+    --shadow-card: 0 8px 22px rgba(6, 13, 36, 0.09), 0 1px 3px rgba(6, 13, 36, 0.05);
+    --shadow-stage: 0 16px 36px rgba(6, 13, 36, 0.34);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(37, 99, 235, 0.22) 0%, transparent 55%),
+      linear-gradient(180deg, var(--bg-dark-1) 0%, var(--bg-dark-2) 250px, var(--bg-page) 250px, #f4f7fb 100%);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.4;
+    padding-bottom: 52px;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 12px; }
+
+  /* =========================================================================
+     CLEAN PRO BROADCAST HEADER
+     ========================================================================= */
+  .topbar {
+    background: linear-gradient(135deg, #071130 0%, #10245e 60%, #16317a 100%);
+    color: #fff;
+    padding: 13px 15px 11px 15px;
+    border-radius: 16px;
+    border: 1px solid rgba(245, 197, 66, 0.42);
+    box-shadow: 0 12px 28px rgba(4, 9, 26, 0.42);
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .topbar::before {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #f5c542 0%, #fff2b2 45%, #38bdf8 80%, #f5c542 100%);
+  }
+  .topbar-head {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .brand-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: nowrap;
+  }
+  .brand-trophy {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(145deg, #ffe484, #c98d12);
+    color: #071130;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0; line-height: 1;
+    box-shadow: 0 4px 12px rgba(245, 197, 66, 0.35);
+  }
+  .topbar h1 {
+    margin: 0; font-size: 17px; font-weight: 900; letter-spacing: 0.65px;
+    text-transform: uppercase; color: #fff; line-height: 1.15;
+  }
+  .status-meta-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .status-badges-group {
+    display: inline-flex; align-items: center; gap: 7px; flex-wrap: nowrap;
+  }
+  .role-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 24px;
+    background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.5);
+    color: #bae6fd; font-size: 10px; font-weight: 900;
+    padding: 0 9px; border-radius: 99px; letter-spacing: 0.6px; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .role-badge.role-admin {
+    background: rgba(245, 197, 66, 0.18); border-color: rgba(245, 197, 66, 0.65); color: #fde68a;
+  }
+  .sync-pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    height: 24px;
+    font-size: 10px; font-weight: 900; padding: 0 9px; border-radius: 99px;
+    letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap;
+    background: rgba(148, 163, 184, 0.18); border: 1px solid rgba(148, 163, 184, 0.4); color: #cbd5e1;
+  }
+  .sync-pill.online { background: rgba(22, 163, 74, 0.24); border-color: rgba(74, 222, 128, 0.65); color: #bbf7d0; }
+  .sync-pill.connecting { background: rgba(245, 158, 11, 0.24); border-color: rgba(251, 191, 36, 0.65); color: #fde68a; }
+  .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .sync-pill.online .sync-dot { animation: pulseLive 1.4s infinite; }
+  @keyframes pulseLive { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .topbar-sub { font-size: 11.5px; color: #cbd5e1; margin-top: 2px; font-weight: 600; }
+
+  .print-credit-group {
+    display: inline-flex; align-items: center; gap: 7px; flex-wrap: nowrap; flex-shrink: 0;
+  }
+  .copyright-sig {
+    display: inline-flex; align-items: center; gap: 4px;
+    height: 31px; padding: 0 10px; border-radius: 99px;
+    background: rgba(6, 13, 36, 0.65);
+    border: 1px solid rgba(245, 197, 66, 0.55);
+    color: #f8fafc; font-size: 11px; font-weight: 800; letter-spacing: 0.5px; white-space: nowrap;
+  }
+  .copyright-sig .copy-mark { color: var(--gold-400); font-size: 12.5px; font-weight: 900; }
+  .copyright-sig .copy-name { color: #fde68a; font-weight: 900; }
+
+  /* Symmetrical Control Dock */
+  .topbar-dock {
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px;
+  }
+  .dock-group { display: inline-flex; align-items: center; gap: 6px; }
+  .dock-audio-print {
+    display: inline-flex; align-items: center; gap: 7px; flex-wrap: nowrap;
+  }
+  .audio-pill-group {
+    display: inline-flex; align-items: center;
+    background: rgba(4, 9, 26, 0.5);
+    border: 1px solid rgba(245, 197, 66, 0.36);
+    border-radius: 9px; padding: 2px; gap: 2px;
+    width: auto; flex-shrink: 0;
+  }
+  .audio-pill-group .btn-sound {
+    border: none; border-radius: 7px; height: 27px; padding: 0 9px;
+    background: rgba(245, 197, 66, 0.18); color: #fde68a; font-size: 11px;
+  }
+  .audio-pill-group .btn-sound.muted { background: rgba(148, 163, 184, 0.14); color: #94a3b8; }
+  .audio-pill-group .voice-select {
+    height: 27px; border: none; border-left: 1px solid rgba(245, 197, 66, 0.25);
+    border-radius: 0 7px 7px 0;
+    background: transparent; color: #f8fafc;
+    font-size: 11px; font-weight: 700; padding: 0 5px;
+    outline: none; cursor: pointer;
+    width: 98px; max-width: 102px;
+  }
+  .print-only-credit { display: none; font-size: 10.5px; font-weight: 800; color: #fde68a; }
+  .dev-footer {
+    margin-top: 22px; padding: 11px 15px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #071130 0%, #0f2154 100%);
+    border: 1px solid rgba(245, 197, 66, 0.38);
+    color: #cbd5e1; font-size: 11.5px; font-weight: 700;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    box-shadow: var(--shadow-sm);
+  }
+  .dev-footer-sig {
+    display: inline-flex; align-items: center; gap: 4px;
+    color: #e2e8f0; letter-spacing: 0.35px;
+  }
+  .dev-footer-sig .dev-copy { color: var(--gold-400); font-weight: 900; font-size: 13px; }
+  .dev-footer-sig strong { color: #fde68a; font-weight: 900; letter-spacing: 0.5px; }
+  .voice-select option { background: #0a173d; color: #fff; }
+
+  /* BUTTONS */
+  .btn {
+    border: none; border-radius: var(--radius-sm); padding: 8px 12px;
+    font-size: 12px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: transform 0.08s ease, filter 0.12s ease, opacity 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { filter: brightness(1.07); }
+  .btn:active:not(:disabled) { transform: scale(0.96); }
+  .btn:disabled { opacity: 0.36; cursor: not-allowed; filter: grayscale(0.5); }
+  .btn-sm { height: 31px; padding: 0 10px; font-size: 11.5px; }
+  .btn-glass { background: rgba(255, 255, 255, 0.1); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.18); }
+  .btn-live { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; }
+  .btn-print { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; }
+  .btn-excel { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
+  .btn-warn { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; }
+  .btn-danger { background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; }
+  .btn-teal { background: linear-gradient(135deg, var(--teal), #07473b); color: #fff; }
+  .btn-gold { background: linear-gradient(135deg, #fde07a, #d49412); color: #071130; }
+  .btn-outline { background: #fff; color: var(--ink-2); border: 1.5px solid var(--line); }
+
+  .alert-banner {
+    background: linear-gradient(90deg, #991b1b, #dc2626, #991b1b);
+    color: #fff; font-weight: 800; padding: 9px 14px; border-radius: 10px; margin-bottom: 12px;
+    font-size: 12.5px; display: none; text-align: center; border: 1px solid #fca5a5;
+  }
+  .alert-banner.show { display: block; }
+
+  /* =========================================================================
+     TOP 3 BUYS GOLDEN TICKER (SLOW-MOTION RTL)
+     ========================================================================= */
+  @keyframes iplTickerRTL {
+    0%   { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-100%, 0, 0); }
+  }
+  .ticker-viewport {
+    flex: 1; min-width: 0; overflow: hidden; position: relative;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16px, #000 calc(100% - 16px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  }
+  .ticker-track {
+    display: inline-flex; align-items: center; white-space: nowrap;
+    padding-left: 100%;
+    will-change: transform;
+    animation: iplTickerRTL var(--ticker-dur, 20s) linear infinite;
+  }
+  .ticker-viewport:hover .ticker-track,
+  .ticker-viewport:active .ticker-track { animation-play-state: paused; }
+
+  .top-buys-ticker {
+    background: linear-gradient(90deg, #071130 0%, #122866 50%, #071130 100%);
+    border: 1px solid rgba(245, 197, 66, 0.5);
+    border-radius: 11px;
+    padding: 7px 11px;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 9px;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(4, 9, 26, 0.22);
+  }
+  .tb-badge {
+    background: linear-gradient(135deg, #ffe58f, #d99b16);
+    color: #071130; font-size: 10px; font-weight: 900; letter-spacing: 0.7px;
+    text-transform: uppercase; padding: 4px 9px; border-radius: 7px; flex-shrink: 0; z-index: 2;
+  }
+  .tb-list { gap: 10px; font-size: 12px; font-weight: 800; color: #f8fafc; }
+  .tb-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(245, 197, 66, 0.35);
+    padding: 3px 10px; border-radius: 99px;
+  }
+  .tb-chip .tb-rank { color: #fde07a; font-weight: 900; }
+  .tb-chip .tb-price { color: #4ade80; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .tb-chip .tb-team { color: #7dd3fc; font-size: 11px; }
+
+  /* =========================================================================
+     3-TEAM FRANCHISE DASHBOARD CARDS (BLUE / EMERALD / ROYAL PURPLE)
+     ========================================================================= */
+  .dash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .team-card {
+    background: var(--card-surface); border-radius: var(--radius);
+    overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow-card);
+  }
+  .team-card.over { border-color: var(--danger); box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.32), var(--shadow-card); }
+  .team-card.my-team { border: 2px solid var(--gold-400); box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.3), var(--shadow-card); }
+
+  .team-hdr {
+    padding: 8px 8px; color: #fff; text-align: center;
+    border-bottom: 2.5px solid var(--gold-400);
+  }
+  .team-hdr input {
+    background: rgba(255, 255, 255, 0.14); color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 7px; font-weight: 900; font-size: 12.5px; text-align: center;
+    width: 100%; padding: 4px 5px; outline: none; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .team-hdr input:focus { background: rgba(255, 255, 255, 0.24); border-color: var(--gold-300); }
+  .team-hdr .team-name-ro { font-weight: 900; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.5px; padding: 3px 2px; }
+  .tA .team-hdr { background: linear-gradient(135deg, var(--a-dark), var(--a-mid)); }
+  .tB .team-hdr { background: linear-gradient(135deg, var(--b-dark), var(--b-mid)); }
+  .tC .team-hdr { background: linear-gradient(135deg, var(--c-dark), var(--c-mid)); }
+
+  .team-body { padding: 9px 10px; }
+  .purse-hero {
+    margin: 0 0 7px 0; padding: 7px 5px; border-radius: 10px;
+    text-align: center; border: 1px solid transparent;
+  }
+  .tA .purse-hero { background: var(--a-light); color: var(--a-dark); border-color: #c5ddfa; }
+  .tB .purse-hero { background: var(--b-light); color: var(--b-dark); border-color: #bee8d2; }
+  .tC .purse-hero { background: var(--c-light); color: var(--c-dark); border-color: #d8c4ff; }
+  .purse-hero.low { background: var(--gold-100) !important; color: var(--gold-600) !important; border-color: var(--gold-400) !important; }
+  .purse-hero.neg { background: var(--danger-light) !important; color: var(--danger) !important; border-color: #fca5a5 !important; }
+  .purse-hero small { display: block; font-size: 9px; text-transform: uppercase; letter-spacing: 0.7px; opacity: 0.8; font-weight: 800; }
+  .purse-hero strong { font-size: 21px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+  .stat-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 3px 1px; font-size: 12px; border-bottom: 1px solid var(--line-soft);
+  }
+  .stat-row:last-of-type { border-bottom: none; }
+  .stat-lbl { color: var(--muted); font-weight: 700; font-size: 11.5px; }
+  .stat-val { font-weight: 900; font-size: 12px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .stat-val.maxbid { color: #0b6352; }
+  .stat-val.maxbid.zero { color: var(--danger); }
+
+  .pbar { height: 5px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .pbar-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+  .tA .pbar-fill { background: linear-gradient(90deg, var(--a-dark), #38bdf8); }
+  .tB .pbar-fill { background: linear-gradient(90deg, var(--b-dark), #34d399); }
+  .tC .pbar-fill { background: linear-gradient(90deg, var(--c-dark), #2dd4bf); }
+  .pbar-fill.neg { background: var(--danger) !important; }
+
+  .team-flag {
+    margin-top: 6px; font-size: 9.5px; font-weight: 900; text-align: center;
+    padding: 3.5px; border-radius: 7px; background: var(--ok-light); color: var(--ok);
+    letter-spacing: 0.4px; text-transform: uppercase;
+  }
+  .team-flag.warn { background: var(--danger-light); color: var(--danger); }
+  .team-flag.full { background: var(--a-badge); color: var(--a-dark); }
+
+  /* =========================================================================
+     UNIFIED LIVE AUCTION STAGE
+     ========================================================================= */
+  .stage-card {
+    background: linear-gradient(165deg, #071130 0%, #0e2154 55%, #09163c 100%);
+    color: #fff; border-radius: 18px; border: 1.5px solid rgba(245, 197, 66, 0.5);
+    padding: 14px; margin-bottom: 16px;
+    box-shadow: var(--shadow-stage);
+    position: relative; overflow: hidden;
+  }
+  .stage-top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; padding-bottom: 10px; margin-bottom: 11px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+  }
+  .mode-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .mode-badge {
+    background: linear-gradient(135deg, #ffe07d, #c98d12); color: #071130;
+    font-weight: 900; font-size: 10px; letter-spacing: 0.8px;
+    padding: 5.5px 9px; border-radius: 7px; text-transform: uppercase;
+  }
+  .mode-select {
+    height: 31px; border-radius: 8px; border: 1px solid rgba(245, 197, 66, 0.48);
+    font-weight: 800; color: #fff; background: rgba(255, 255, 255, 0.09);
+    padding: 0 9px; font-size: 12px; outline: none; cursor: pointer;
+  }
+  .mode-select option { background: #0a173d; color: #fff; }
+  .pool-pill {
+    font-size: 11.5px; font-weight: 800; color: #fde68a;
+    background: rgba(4, 9, 26, 0.45); border: 1px solid rgba(245, 197, 66, 0.35);
+    padding: 4.5px 11px; border-radius: 99px; font-variant-numeric: tabular-nums;
+  }
+
+  /* HERO UNDER THE HAMMER SPOTLIGHT */
+  .ipl-spotlight {
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(245, 197, 66, 0.16) 0%, transparent 60%),
+      rgba(4, 9, 26, 0.62);
+    border: 1.5px solid rgba(245, 197, 66, 0.5);
+    border-radius: 14px; padding: 10px 12px 9px 12px; margin-bottom: 10px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .spot-hammer-line { display: flex; align-items: center; gap: 10px; width: 100%; }
+  .spot-hammer-line::before, .spot-hammer-line::after {
+    content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(245, 197, 66, 0.65));
+  }
+  .spot-hammer-line::after { background: linear-gradient(90deg, rgba(245, 197, 66, 0.65), transparent); }
+  .spot-kicker {
+    font-size: 10.5px; font-weight: 900; letter-spacing: 1.4px; text-transform: uppercase;
+    color: #fde07a; white-space: nowrap;
+  }
+  .spot-main-row { display: flex; align-items: stretch; gap: 9px; width: 100%; }
+  .spot-no {
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(145deg, #ffe58f, #c98d12);
+    color: #071130; font-weight: 900; font-size: 13.5px; letter-spacing: 0.6px;
+    padding: 8px 13px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; min-width: 68px;
+  }
+  .spot-name-box {
+    flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+    background: rgba(16, 33, 82, 0.62);
+    border: 1px solid rgba(147, 197, 253, 0.42); border-right: 3.5px solid var(--gold-400);
+    border-radius: 10px; padding: 9px 14px;
+  }
+  .spot-name {
+    font-size: 24px; font-weight: 900; letter-spacing: 0.5px; line-height: 1.2; word-break: break-word;
+    color: #ffffff;
+  }
+  .spot-name.is-placeholder { font-size: 14.5px; font-weight: 700; color: #94a3b8; }
+  .spot-sub-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, 0.11); font-size: 11.5px; font-weight: 800;
+  }
+  .spot-status-left { display: inline-flex; align-items: center; gap: 6px; color: #7dd3fc; }
+  .spot-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 7px #34d399; }
+  .spot-pills-right { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .spot-status-right {
+    color: #fde68a; white-space: nowrap; background: rgba(245, 197, 66, 0.14);
+    border: 1px solid rgba(245, 197, 66, 0.35); padding: 2.5px 10px; border-radius: 99px; font-size: 11px; font-weight: 800;
+  }
+  .spot-bid-pill {
+    display: none; white-space: nowrap; background: linear-gradient(135deg, #ffe284, #f5c542);
+    color: #071130; padding: 2.5px 11px; border-radius: 99px; font-size: 12px; font-weight: 900;
+  }
+  .spot-bid-pill.active { display: inline-flex; align-items: center; }
+
+  /* SLEEK 15s COUNTDOWN BAR */
+  .timer-bar-wrap {
+    background: rgba(4, 9, 26, 0.48);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    border-radius: 11px; padding: 8px 11px; margin-bottom: 10px;
+    display: flex; flex-direction: column; gap: 6px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .timer-bar-wrap.warn { border-color: #f59e0b; }
+  .timer-bar-wrap.urgent {
+    border-color: #ef4444; background: rgba(127, 29, 29, 0.42);
+    animation: timerPulse 0.7s infinite;
+  }
+  @keyframes timerPulse {
+    0%, 100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.5); }
+    50% { box-shadow: 0 0 3px rgba(239, 68, 68, 0.12); }
+  }
+  .timer-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .timer-left { display: flex; align-items: center; gap: 8px; }
+  .timer-clock {
+    font-size: 19px; font-weight: 900; color: #38bdf8;
+    font-variant-numeric: tabular-nums; min-width: 44px;
+  }
+  .timer-bar-wrap.warn .timer-clock { color: #fbbf24; }
+  .timer-bar-wrap.urgent .timer-clock { color: #fca5a5; }
+  .timer-call {
+    font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.8px;
+    padding: 3px 9px; border-radius: 99px;
+    background: rgba(56, 189, 248, 0.15); color: #bae6fd;
+    border: 1px solid rgba(56, 189, 248, 0.32);
+  }
+  .timer-bar-wrap.warn .timer-call { background: rgba(245, 158, 11, 0.22); color: #fde68a; border-color: rgba(245, 158, 11, 0.55); }
+  .timer-bar-wrap.urgent .timer-call { background: rgba(220, 38, 38, 0.35); color: #fecaca; border-color: #f87171; }
+  .timer-ctrls { display: flex; align-items: center; gap: 5px; }
+  .timer-ctrls .btn-sm { height: 27px; padding: 0 9px; font-size: 11px; }
+  .timer-track { height: 5px; background: rgba(255, 255, 255, 0.12); border-radius: 99px; overflow: hidden; }
+  .timer-fill {
+    height: 100%; width: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #38bdf8, #34d399);
+    transition: width 0.25s linear;
+  }
+  .timer-bar-wrap.warn .timer-fill { background: linear-gradient(90deg, #f59e0b, #fde047); }
+  .timer-bar-wrap.urgent .timer-fill { background: linear-gradient(90deg, #dc2626, #f87171); }
+
+  /* 3-TEAM TAP-TO-SELECT PADS (BLUE / EMERALD / ROYAL PURPLE) */
+  .live-teams-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .lt-chip {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-top: 3px solid rgba(148, 163, 184, 0.45);
+    border-radius: 11px; padding: 8px 6px; text-align: center;
+    transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .lt-chip.lt-A { border-top-color: #38bdf8; }
+  .lt-chip.lt-B { border-top-color: #34d399; }
+  .lt-chip.lt-C { border-top-color: #2dd4bf; }
+  .lt-chip.admin-tap { cursor: pointer; user-select: none; }
+  .lt-chip.admin-tap:hover { background: rgba(255, 255, 255, 0.11); border-color: rgba(245, 197, 66, 0.65); }
+  .lt-chip.admin-tap:active { transform: scale(0.96); }
+  .lt-chip.leading {
+    background: linear-gradient(135deg, rgba(245, 197, 66, 0.28), rgba(184, 126, 10, 0.22));
+    border-color: var(--gold-400); border-top-color: var(--gold-300);
+    box-shadow: 0 0 14px rgba(245, 197, 66, 0.28);
+  }
+  .lt-chip.skipped { background: rgba(100, 116, 139, 0.16); border-color: rgba(148, 163, 184, 0.28); opacity: 0.68; }
+  .lt-name {
+    font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.4px;
+    color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .lt-state { font-size: 12px; font-weight: 900; margin-top: 2px; color: #7dd3fc; font-variant-numeric: tabular-nums; }
+  .lt-chip.leading .lt-state { color: #fde07a; }
+  .lt-chip.skipped .lt-state { color: #fca5a5; }
+  .lt-max { font-size: 10px; color: #cbd5e1; opacity: 0.82; margin-top: 1px; font-weight: 700; }
+
+  /* STATIC BID LOG STRIP */
+  .bid-history-strip {
+    background: rgba(4, 9, 26, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px; padding: 6.5px 10px; margin-bottom: 11px;
+    display: flex; align-items: center; gap: 8px;
+    overflow-x: auto; white-space: nowrap;
+    scrollbar-width: thin;
+  }
+  .bh-label {
+    font-size: 9.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.7px;
+    color: #fde68a; background: rgba(245, 197, 66, 0.15);
+    border: 1px solid rgba(245, 197, 66, 0.35);
+    padding: 3px 8px; border-radius: 6px; flex-shrink: 0;
+  }
+  .bh-items { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; color: #e2e8f0; }
+  .bh-item {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8.5px; border-radius: 99px;
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.32); color: #e0f2fe;
+  }
+  .bh-item.latest {
+    background: rgba(245, 197, 66, 0.28); border-color: var(--gold-400); color: #fde68a;
+  }
+  .bh-item.skip { background: rgba(220, 38, 38, 0.18); border-color: rgba(248, 113, 113, 0.4); color: #fecaca; }
+  .bh-arrow { color: #64748b; font-size: 11px; }
+
+  /* ADMIN CONTROLS */
+  #adminControls {
+    background: rgba(4, 9, 26, 0.36);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 13px; padding: 11px;
+  }
+  .stage-grid { display: grid; grid-template-columns: 2fr 0.95fr 1.2fr 1.35fr; gap: 9px; align-items: end; }
+  .stage-card .field label {
+    display: block; font-size: 10px; font-weight: 800; text-transform: uppercase;
+    color: #cbd5e1; margin-bottom: 4px; letter-spacing: 0.55px;
+  }
+  .field label {
+    display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 4px;
+  }
+  .field select, .field input[type="number"], .field input[type="text"] {
+    width: 100%; height: 42px; padding: 6px 10px; font-size: 14.5px; font-weight: 800;
+    border-radius: 9px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); outline: none;
+  }
+  .field-player select { border: 2px solid var(--gold-400); color: #071130; font-size: 15px; }
+  .field-price select { border: 2px solid #f59e0b; background: #fffbeb; color: #78350f; }
+  .field-team select { border: 2px solid #38bdf8; background: #f0f9ff; color: #0c4a6e; }
+
+  .quick-bids {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-top: 11px; padding-top: 11px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.16);
+  }
+  .bid-bumps { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .bid-bumps span { font-size: 10px; font-weight: 900; color: #fde68a; text-transform: uppercase; letter-spacing: 0.5px; }
+  .btn-bump {
+    background: linear-gradient(180deg, #fff6cf 0%, #f5c542 100%); color: #071130;
+    border: 1px solid #fde07a; border-radius: 8px; padding: 7px 11px; font-size: 12.5px; font-weight: 900;
+    cursor: pointer;
+  }
+  .stage-actions { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; justify-content: flex-end; }
+  .btn-sold {
+    background: linear-gradient(135deg, #ffe484, #d99b16); color: #071130;
+    font-size: 14px; font-weight: 900; padding: 11px 16px; border-radius: 10px; flex: 1; min-width: 145px;
+    border: 1px solid #fde07a; text-transform: uppercase; letter-spacing: 0.45px;
+    box-shadow: 0 5px 14px rgba(217, 155, 22, 0.38);
+  }
+  .btn-unsold {
+    background: linear-gradient(135deg, #ef4444, #b91c1c); color: #ffffff;
+    border: 1px solid rgba(254, 202, 202, 0.55); font-size: 13px; font-weight: 900;
+    padding: 11px 14px; border-radius: 10px;
+    box-shadow: 0 5px 14px rgba(185, 28, 28, 0.35);
+  }
+
+  /* OWNER BIDDING DECK */
+  .owner-deck {
+    background: rgba(4, 9, 26, 0.55);
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    border-radius: 13px; padding: 12px;
+  }
+  .owner-deck-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; font-size: 12px; font-weight: 800; }
+  .owner-reserve-note { font-size: 11.5px; color: #fde68a; background: rgba(245, 197, 66, 0.14); border: 1px solid rgba(245, 197, 66, 0.35); padding: 4px 10px; border-radius: 8px; }
+  .owner-bid-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .btn-owner-bid {
+    background: linear-gradient(180deg, #fff6cf 0%, #f5c542 100%);
+    color: #071130; border: 1.5px solid #fde07a;
+    border-radius: 11px; padding: 11px 8px; font-size: 13.5px; font-weight: 900;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .btn-owner-bid small { font-size: 10px; font-weight: 800; opacity: 0.78; }
+  .btn-owner-bid:disabled { opacity: 0.3; cursor: not-allowed; filter: grayscale(0.7); }
+  .owner-deck-foot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .owner-status-banner {
+    flex: 1; min-width: 170px; padding: 10px 12px; border-radius: 10px;
+    font-size: 12.5px; font-weight: 800; text-align: center;
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); color: #bae6fd;
+  }
+  .owner-status-banner.win { background: rgba(245, 197, 66, 0.22); border-color: var(--gold-400); color: #fde07a; }
+  .owner-status-banner.locked { background: rgba(220, 38, 38, 0.2); border-color: #fca5a5; color: #fecaca; }
+  .btn-owner-skip {
+    background: rgba(220, 38, 38, 0.22); color: #fecaca;
+    border: 1.5px solid rgba(248, 113, 113, 0.55);
+    padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 900; cursor: pointer;
+  }
+  .btn-owner-skip:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .viewer-bar {
+    background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #bae6fd; border-radius: 10px; padding: 9px 12px;
+    text-align: center; font-size: 12.5px; font-weight: 800;
+  }
+
+  /* =========================================================================
+     SECTION HEADERS, SQUADS & MASTER LIST
+     ========================================================================= */
+  .sec-hdr {
+    background: linear-gradient(135deg, #071130 0%, #132a6b 100%);
+    color: #fff; padding: 10px 14px; border-radius: 11px; font-weight: 900; font-size: 12.5px;
+    border-left: 4px solid var(--gold-400);
+    box-shadow: var(--shadow-sm);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 16px 0 10px 0; letter-spacing: 0.55px; text-transform: uppercase;
+  }
+  .sec-hdr.teal { background: linear-gradient(135deg, #07473b 0%, #0f766e 100%); }
+
+  .squad-body.minimized { display: none; }
+  .squads-wrap { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .squad-card {
+    background: var(--card-surface); border-radius: var(--radius);
+    overflow: hidden; border: 1px solid var(--line);
+    box-shadow: var(--shadow-card);
+  }
+  .sq-title {
+    padding: 10px 14px; color: #fff; font-weight: 900; font-size: 13px; letter-spacing: 0.4px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    border-bottom: 2.5px solid var(--gold-400);
+  }
+  .sq-A .sq-title { background: linear-gradient(135deg, var(--a-dark), var(--a-mid)); }
+  .sq-B .sq-title { background: linear-gradient(135deg, var(--b-dark), var(--b-mid)); }
+  .sq-C .sq-title { background: linear-gradient(135deg, var(--c-dark), var(--c-mid)); }
+
+  .sq-brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .sq-chip-code {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 6px;
+    background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(253, 224, 74, 0.65);
+    color: #fde07a; font-size: 11px; font-weight: 900; flex-shrink: 0;
+  }
+  .sq-heading {
+    font-size: 12.5px; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sq-toggle-btn { height: 25px; padding: 0 9px; font-size: 10.5px; border-radius: 7px; flex-shrink: 0; }
+  .sq-tot-tag { font-weight: 900; letter-spacing: 0.5px; font-size: 10.5px; }
+  .sq-tot-meta { font-weight: 800; font-size: 11.5px; }
+  .sq-tot-base { font-weight: 800; color: #334155 !important; }
+  .sq-tot-spent { font-weight: 900; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 7.5px 10px; text-align: left; border-bottom: 1px solid var(--line-soft); font-size: 13px; }
+  th { font-size: 10px; text-transform: uppercase; font-weight: 800; letter-spacing: 0.45px; }
+  .num { text-align: center; font-variant-numeric: tabular-nums; }
+  .sq-A th { background: var(--a-light); color: var(--a-dark); }
+  .sq-B th { background: var(--b-light); color: var(--b-dark); }
+  .sq-C th { background: var(--c-light); color: var(--c-dark); }
+  .squad-card tbody tr:nth-child(even) { background: #f8fafd; }
+  .sq-foot td { font-weight: 900; font-size: 12px; border-top: 1.5px solid var(--line); border-bottom: none; }
+  .sq-A .sq-foot td { background: var(--a-light); color: var(--a-dark); }
+  .sq-B .sq-foot td { background: var(--b-light); color: var(--b-dark); }
+  .sq-C .sq-foot td { background: var(--c-light); color: var(--c-dark); }
+
+  .master-card.minimized { display: none; }
+  .master-card {
+    background: var(--card-surface); border-radius: var(--radius);
+    overflow: hidden; border: 1.5px solid var(--teal-border);
+    box-shadow: var(--shadow-card);
+  }
+  .master-tools {
+    padding: 10px 12px; background: var(--teal-light);
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--teal-border);
+  }
+  .master-tools small { color: var(--teal); font-weight: 700; font-size: 12px; }
+  .master-card th { background: #081538; color: #fde68a; }
+  .master-name-input {
+    width: 100%; border: 1.5px solid var(--line); border-radius: 8px;
+    padding: 7px 10px; font-size: 14.5px; font-weight: 700; color: var(--ink); background: #fff; outline: none;
+  }
+  .master-name-input:focus { border-color: var(--teal); }
+  .master-name-ro { font-size: 14.5px; font-weight: 700; color: var(--ink); word-break: break-word; }
+  .print-only-name { display: none; font-weight: 700; color: var(--ink); word-break: break-word; }
+
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+  .b-sold { background: var(--ok-light); color: var(--ok); }
+  .b-unsold { background: #e2e8f0; color: #475569; }
+  .b-pending { background: var(--gold-100); color: var(--gold-600); border: 1px solid #f5d87a; }
+  .b-A { background: var(--a-badge); color: var(--a-text); }
+  .b-B { background: var(--b-badge); color: var(--b-text); }
+  .b-C { background: var(--c-badge); color: var(--c-text); }
+  .row-action-btn {
+    border: 1px solid var(--line); background: #fff; color: var(--ink-2);
+    border-radius: 7px; padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+
+  /* =========================================================================
+     MOBILE SYMMETRICAL POLISH
+     ========================================================================= */
+  @media (max-width: 620px) {
+    .container { padding: 9px 8px; }
+    .topbar { padding: 11px 12px; border-radius: 14px; }
+    .brand-trophy { width: 34px; height: 34px; font-size: 17px; }
+    .topbar h1 { font-size: 14.5px; }
+    .topbar-head { gap: 7px; }
+    .topbar-dock { flex-direction: column; align-items: stretch; gap: 7px; }
+    .dock-audio-print { width: 100%; justify-content: space-between; }
+    .audio-pill-group { width: auto; }
+    .audio-pill-group .voice-select { width: 92px; max-width: 96px; }
+    .dock-group { width: 100%; }
+    .dock-group.admin-only {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    }
+    .dock-group.admin-only .btn-sm { padding: 0 4px; font-size: 11px; height: 31px; }
+    .dash-grid { gap: 6px; }
+    .team-hdr { padding: 6px 4px; }
+    .team-hdr input { font-size: 11px; padding: 3px 4px; }
+    .team-body { padding: 7px 6px; }
+    .purse-hero { padding: 5px 4px; }
+    .purse-hero strong { font-size: 17px; }
+    .stat-row { font-size: 11px; }
+    .stat-lbl { font-size: 10.5px; }
+    .stat-val { font-size: 11px; }
+    .stage-card { padding: 11px; border-radius: 15px; }
+    .stage-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stage-grid .field-player { grid-column: 1 / -1; }
+    .spot-no { font-size: 12px; padding: 7px 9px; min-width: 56px; }
+    .spot-name-box { padding: 8px 10px; }
+    .spot-name { font-size: 19px; }
+    .owner-bid-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media screen and (max-width: 680px) {
+    .master-table thead { display: none; }
+    .master-table, .master-table tbody { display: block; width: 100%; }
+    .master-table tr {
+      display: grid; grid-template-columns: 34px 1fr auto;
+      grid-template-areas: "sn name edit" "sn meta meta";
+      gap: 6px 8px; padding: 10px 11px; border-bottom: 1.5px solid var(--line-soft); align-items: center; background: #fff;
+    }
+    .master-table tr:nth-child(even) { background: #f8fafc; }
+    .master-table td { border: none; padding: 0; text-align: left; }
+    .master-table td.m-sn { grid-area: sn; align-self: start; padding-top: 8px; text-align: center; font-size: 14px; font-weight: 900; color: var(--teal); }
+    .master-table td.m-name { grid-area: name; width: 100%; }
+    .master-table td.m-edit { grid-area: edit; }
+    .master-table td.m-meta-cell { display: none; }
+    .master-table td.m-mobile-meta { grid-area: meta; display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12px; color: var(--ink-2); padding-top: 2px; }
+    .m-mobile-meta .m-chip { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; }
+    .m-mobile-meta .m-chip small { color: var(--muted); font-weight: 600; font-size: 11px; }
+  }
+  .master-table td.m-mobile-meta { display: none; }
+
+  /* FLASH, MODALS & TOAST */
+  .ipl-flash {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%) scale(0.9);
+    background: linear-gradient(135deg, #071130, #142c6e);
+    color: #fff; border: 2px solid var(--gold-400); border-radius: 14px; padding: 12px 22px; text-align: center;
+    box-shadow: 0 16px 38px rgba(4, 9, 26, 0.58); opacity: 0; pointer-events: none; z-index: 1200;
+    transition: opacity 0.22s ease, transform 0.22s ease; max-width: 90vw;
+  }
+  .ipl-flash.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  .ipl-flash-stamp { font-size: 11px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold-400); }
+  .ipl-flash-main { font-size: 17px; font-weight: 900; margin-top: 2px; }
+  .ipl-flash-sub { font-size: 13px; font-weight: 700; color: #bae6fd; margin-top: 2px; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(4, 9, 26, 0.74); backdrop-filter: blur(3px);
+    display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999; overflow-y: auto;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px; max-width: 500px; width: 100%;
+    padding: 18px; border: 2px solid rgba(245, 197, 66, 0.5); box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+    max-height: 92vh; overflow-y: auto;
+  }
+  .modal h3 { margin: 0 0 10px 0; font-size: 16px; font-weight: 900; color: #071130; }
+  .modal textarea { width: 100%; height: 200px; padding: 10px; border-radius: 10px; border: 1.5px solid var(--line); font-family: inherit; font-size: 14px; outline: none; }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+  .live-setup-box { background: #f8fafc; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .setup-hint { font-size: 11.5px; color: var(--ink-2); margin-top: 9px; line-height: 1.45; }
+  .share-links-list { display: flex; flex-direction: column; gap: 8px; }
+  .share-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+  }
+  .share-row-info strong { display: block; font-size: 13px; color: var(--ink); }
+  .share-row-info small { font-size: 11px; color: var(--muted); }
+  .share-row-btns { display: flex; gap: 5px; flex-shrink: 0; }
+  .btn-wa { background: #25D366; color: #fff; }
+
+
+  .audit-card {
+    background: var(--card-bg); border-radius: var(--radius);
+    border: 1.5px solid var(--line); box-shadow: var(--shadow-card);
+    overflow: hidden; margin-top: 10px;
+  }
+  .audit-list {
+    max-height: 220px; overflow-y: auto; padding: 8px 12px;
+    display: flex; flex-direction: column; gap: 6px; font-size: 12px;
+  }
+  .audit-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 9px; border-radius: 8px; background: #f8fafc; border: 1px solid var(--line-soft);
+  }
+  .audit-item strong { color: var(--ink); }
+  .audit-time { color: var(--muted); font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+  .audit-tag { font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 99px; }
+  .audit-tag.sold { background: var(--ok-light); color: var(--ok); }
+  .audit-tag.unsold { background: var(--danger-light); color: var(--danger); }
+  .audit-tag.bid { background: var(--gold-100); color: var(--gold-600); }
+  .audit-tag.undo { background: #e2e8f0; color: #334155; }
+
+  .poster-preview-wrap {
+    background: linear-gradient(155deg, #060d24 0%, #0f2461 55%, #071130 100%);
+    color: #fff; border-radius: 14px; padding: 16px;
+    border: 2px solid var(--gold-400); text-align: center;
+  }
+  .poster-team-badge {
+    display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: 1px;
+    text-transform: uppercase; padding: 3px 10px; border-radius: 99px;
+    background: rgba(245, 197, 66, 0.2); border: 1px solid var(--gold-400); color: #fde07a;
+  }
+  .poster-title { margin: 8px 0 4px 0; font-size: 20px; font-weight: 900; text-transform: uppercase; }
+  .poster-meta { font-size: 12px; color: #bae6fd; font-weight: 700; margin-bottom: 10px; }
+  .poster-squad-list {
+    list-style: none; margin: 0; padding: 0; text-align: left;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .poster-squad-list li {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 700;
+  }
+  .poster-foot {
+    margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(245,197,66,0.35);
+    font-size: 11px; color: #fde68a; font-weight: 800;
+    display: flex; justify-content: space-between;
+  }
+
+
+  /* =========================================================================
+     v26: TEAM-COLORED SOLD FLASH, CONFETTI, QR MODAL, WAKE LOCK & CEILING METER
+     ========================================================================= */
+  .ipl-flash.flash-team-A {
+    background: linear-gradient(135deg, #071e46 0%, #0a3673 52%, #1d6fe0 100%) !important;
+    border-color: #60a5fa !important;
+    box-shadow: 0 18px 46px rgba(29, 111, 224, 0.58), 0 0 0 3px rgba(96, 165, 250, 0.35) !important;
+  }
+  .ipl-flash.flash-team-B {
+    background: linear-gradient(135deg, #052e1b 0%, #0b5734 52%, #169458 100%) !important;
+    border-color: #4ade80 !important;
+    box-shadow: 0 18px 46px rgba(22, 148, 88, 0.58), 0 0 0 3px rgba(74, 222, 128, 0.35) !important;
+  }
+  .ipl-flash.flash-team-C {
+    background: linear-gradient(135deg, #042f2e 0%, #064e3b 52%, #0d9488 100%) !important;
+    border-color: #2dd4bf !important;
+    box-shadow: 0 18px 46px rgba(13, 148, 136, 0.58), 0 0 0 3px rgba(45, 212, 191, 0.35) !important;
+  }
+  .ipl-flash.flash-unsold {
+    background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 55%, #b91c1c 100%) !important;
+    border-color: #fca5a5 !important;
+  }
+
+  @keyframes spotPulseA {
+    0%   { box-shadow: 0 0 0 0 rgba(29, 111, 224, 0.72), inset 0 0 28px rgba(96, 165, 250, 0.25); border-color: #60a5fa; }
+    50%  { box-shadow: 0 0 32px 6px rgba(29, 111, 224, 0.45), inset 0 0 42px rgba(96, 165, 250, 0.42); border-color: #fde07a; }
+    100% { box-shadow: none; }
+  }
+  @keyframes spotPulseB {
+    0%   { box-shadow: 0 0 0 0 rgba(22, 148, 88, 0.72), inset 0 0 28px rgba(74, 222, 128, 0.25); border-color: #4ade80; }
+    50%  { box-shadow: 0 0 32px 6px rgba(22, 148, 88, 0.45), inset 0 0 42px rgba(74, 222, 128, 0.42); border-color: #fde07a; }
+    100% { box-shadow: none; }
+  }
+  @keyframes spotPulseC {
+    0%   { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.72), inset 0 0 28px rgba(45, 212, 191, 0.25); border-color: #2dd4bf; }
+    50%  { box-shadow: 0 0 32px 6px rgba(13, 148, 136, 0.45), inset 0 0 42px rgba(45, 212, 191, 0.42); border-color: #fde07a; }
+    100% { box-shadow: none; }
+  }
+  .ipl-spotlight.pulse-A { animation: spotPulseA 1.15s ease-out; }
+  .ipl-spotlight.pulse-B { animation: spotPulseB 1.15s ease-out; }
+  .ipl-spotlight.pulse-C { animation: spotPulseC 1.15s ease-out; }
+
+  #confettiCanvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    pointer-events: none; z-index: 1190;
+  }
+
+  .btn-wake {
+    background: rgba(148, 163, 184, 0.16); color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+  }
+  .btn-wake.active {
+    background: linear-gradient(135deg, #0d9488, #0f766e); color: #ffffff;
+    border-color: #5eead4; box-shadow: 0 0 10px rgba(45, 212, 191, 0.4);
+  }
+
+  .btn-qr {
+    background: #0f172a; color: #fde07a; border: 1px solid rgba(245, 197, 66, 0.5);
+  }
+  .qr-box {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 14px; border-radius: 12px; background: #f8fafc;
+    border: 1.5px solid var(--line); text-align: center;
+  }
+  .qr-box img {
+    width: 210px; height: 210px; border-radius: 10px;
+    border: 3px solid #071130; background: #fff; padding: 6px;
+  }
+  .qr-url-preview {
+    width: 100%; font-size: 11px; color: var(--muted); word-break: break-all;
+    background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px;
+  }
+
+  .ceiling-meter-wrap { margin-top: 6px; }
+  .ceiling-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 9.5px; font-weight: 800; color: var(--muted); margin-bottom: 2px;
+    text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .ceiling-track { height: 4px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .ceiling-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+  .tA .ceiling-fill { background: linear-gradient(90deg, #1d6fe0, #60a5fa); }
+  .tB .ceiling-fill { background: linear-gradient(90deg, #169458, #4ade80); }
+  .tC .ceiling-fill { background: linear-gradient(90deg, #0d9488, #2dd4bf); }
+
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: #071130; color: #fff; padding: 10px 16px; border-radius: 12px;
+    font-weight: 700; font-size: 13px; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+    border: 1.5px solid rgba(245, 197, 66, 0.55); display: none; align-items: center; gap: 10px; z-index: 1000; max-width: 92vw;
+  }
+  .toast.show { display: flex; }
+  .toast button { background: var(--gold-400); color: #071130; border: none; border-radius: 7px; padding: 4px 10px; font-weight: 900; cursor: pointer; font-size: 12px; }
+
+  /* PRINT / PDF */
+  @page { size: A4 portrait; margin: 7mm 7mm; }
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { background: #fff !important; padding: 0 !important; font-size: 11px !important; }
+    .container { max-width: 100% !important; padding: 0 !important; }
+    .no-print { display: none !important; }
+    .topbar { padding: 8px 12px !important; margin-bottom: 6px !important; box-shadow: none !important; border-radius: 10px !important; }
+    .topbar-dock { display: none !important; }
+    .print-only-credit { display: inline !important; }
+    .dev-footer { margin-top: 8px !important; padding: 5px 10px !important; font-size: 9.5px !important; box-shadow: none !important; }
+    .brand-trophy { width: 28px !important; height: 28px !important; font-size: 15px !important; }
+    .topbar h1 { font-size: 14px !important; color: #ffffff !important; }
+    .copyright-sig { height: auto !important; padding: 4px 9px !important; font-size: 10.5px !important; }
+    .dash-grid { gap: 6px !important; margin-bottom: 6px !important; }
+    .team-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    .team-hdr { padding: 5px 6px !important; }
+    .team-hdr input { border: none !important; background: transparent !important; font-size: 12px !important; padding: 1px !important; }
+    .team-body { padding: 5px 7px !important; }
+    .purse-hero { margin: 0 0 4px 0 !important; padding: 4px !important; }
+    .purse-hero strong { font-size: 15px !important; }
+    .stat-row { font-size: 10.5px !important; padding: 2px 0 !important; }
+    .sec-hdr { margin: 6px 0 4px 0 !important; padding: 5px 9px !important; font-size: 11.5px !important; box-shadow: none !important; }
+    .squads-wrap { gap: 5px !important; }
+    .squad-card, .master-card { box-shadow: none !important; }
+    .squad-body.minimized { display: block !important; }
+
+    .sq-title { padding: 4px 9px !important; font-size: 11.5px !important; }
+    .squad-card th, .squad-card td { padding: 2.8px 6px !important; font-size: 10.5px !important; }
+    .page-break { page-break-before: always !important; break-before: page !important; }
+    .master-card.minimized { display: none !important; }
+    .master-table { display: table !important; width: 100% !important; }
+    .master-table thead { display: table-header-group !important; }
+    .master-table tbody { display: table-row-group !important; }
+    .master-table tr { display: table-row !important; padding: 0 !important; background: #fff !important; }
+    .master-table tr:nth-child(even) { background: #f8fafc !important; }
+    .master-table td { display: table-cell !important; padding: 3.4px 6px !important; font-size: 11px !important; border-bottom: 1px solid #e2e8f0 !important; }
+    .master-table td.m-sn { text-align: center !important; padding-top: 3.4px !important; }
+    .master-table td.m-meta-cell { display: table-cell !important; text-align: center !important; }
+    .master-table td.m-mobile-meta, .master-table td.m-edit { display: none !important; }
+    .master-name-input { display: none !important; }
+    .print-only-name { display: inline !important; font-size: 11px !important; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- TOP HEADER (PRO ALIGNED BROADCAST COMMAND BAR) -->
+  <div class="topbar">
+    <div class="topbar-head">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-trophy">🏆</div>
+          <h1>Cricket Tournament Auction</h1>
+        </div>
+        <div class="status-badges-group no-print">
+          <span class="role-badge" id="roleBadge">ADMIN</span>
+          <span class="sync-pill" id="syncStatusPill"><span class="sync-dot" id="syncStatusDot"></span><span id="syncStatusText">Local Mode</span></span>
+        </div>
+        <span class="print-only-credit">Developed by © Zeeshad</span>
+      </div>
+
+      <div class="topbar-sub" id="topSummary">Sold: 0 / 35 • Spent: ₹0 • Purse ₹200 / Team</div>
+    </div>
+
+    <div class="topbar-dock no-print">
+      <div class="dock-audio-print">
+        <div class="audio-pill-group">
+          <button class="btn btn-sm btn-sound" id="soundToggleBtn" onclick="toggleSound()">🔊 Sound ON</button>
+          <select class="voice-select" id="voiceSelect" onchange="onVoicePresetChange()" title="Choose Auctioneer Voice">
+            <option value="0">🎙️ Smooth</option>
+            <option value="1">🎙️ Deep</option>
+            <option value="2">🎙️ Studio</option>
+            <option value="3">🎙️ Energetic</option>
+            <option value="4">🎙️ Female</option>
+          </select>
+        </div>
+        <button class="btn btn-sm btn-print" onclick="window.print()">🖨️ Print / PDF</button>
+      </div>
+
+      <div class="dock-group admin-only">
+        <button class="btn btn-sm btn-live" onclick="openLiveModal()">🔗 Live Links</button>
+        <button class="btn btn-sm btn-gold" onclick="openPosterModal()">🖼️ Poster</button>
+        <button class="btn btn-sm btn-glass" onclick="openSettings()">⚙️ Settings</button>
+        <button class="btn btn-sm btn-warn" onclick="undoLast()" id="undoBtn" disabled>↩ Undo</button>
+        <button class="btn btn-sm btn-excel" onclick="exportCSV()">📊 Excel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GLOBAL ALERT BANNER -->
+  <div class="alert-banner" id="alertBanner"></div>
+
+  <!-- TOP BUYS GOLDEN TICKER -->
+  <div class="top-buys-ticker no-print" id="topBuysTicker">
+    <span class="tb-badge">🔥 Top Buys</span>
+    <div class="ticker-viewport">
+      <div class="tb-list ticker-track" id="topBuysList" style="--ticker-dur: 22s;"><span style="color:#94a3b8;font-size:12px;">No players sold yet — auction starting soon!</span></div>
+    </div>
+  </div>
+
+  <!-- 3-TEAM FRANCHISE DASHBOARD (WITH SMART MAX BID LOCK) -->
+  <div class="dash-grid" id="dashboardGrid"></div>
+
+  <!-- LIVE AUCTION PODIUM STAGE -->
+  <div class="stage-card no-print">
+    <!-- ADMIN TOP MODE BAR -->
+    <div class="stage-top admin-only" id="adminStageTop">
+      <div class="mode-group">
+        <span class="mode-badge">Auction Mode</span>
+        <select id="modeSelect" class="mode-select" onchange="onModeChange()">
+          <option value="random">🎲 Random (Next Player)</option>
+          <option value="random_unsold">🔁 Random (Unsold Only)</option>
+          <option value="manual">👆 Manual (Serial Next)</option>
+        </select>
+        <button class="btn btn-sm btn-gold" id="skipBtn" onclick="pickNextRandom(true)">🎲 Skip / Next</button>
+      </div>
+      <div class="pool-pill" id="poolCounter">Pending: 0 • Unsold: 0</div>
+    </div>
+
+    <!-- 3-ROW IPL TV UNDER THE HAMMER SPOTLIGHT (EVERYONE SEES THIS!) -->
+    <div class="ipl-spotlight">
+      <div class="spot-hammer-line">
+        <div class="spot-kicker" id="spotKicker">Under The Hammer 🔨</div>
+      </div>
+      <div class="spot-main-row">
+        <div class="spot-no" id="spotNo">NO. —</div>
+        <div class="spot-name-box">
+          <div class="spot-name is-placeholder" id="spotName">Waiting for Auctioneer...</div>
+        </div>
+      </div>
+      <div class="spot-sub-row">
+        <div class="spot-status-left">
+          <span class="spot-status-dot" id="spotDot"></span>
+          <span id="spotStatusText">Bidding Open</span>
+        </div>
+        <div class="spot-pills-right">
+          <div class="spot-status-right" id="spotBaseTag">Base Price: ₹5</div>
+          <div class="spot-bid-pill" id="spotBidPill">Bid: ₹5</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE 15s COUNTDOWN TIMER -->
+    <div class="timer-bar-wrap" id="timerWrap">
+      <div class="timer-top">
+        <div class="timer-left">
+          <span class="timer-clock" id="timerClock">15s</span>
+          <span class="timer-call" id="timerCall">READY • 15s TIMER</span>
+        </div>
+        <div class="timer-ctrls admin-only">
+          <button class="btn btn-sm btn-glass" id="timerPauseBtn" onclick="toggleTimerPause()">⏸ Pause</button>
+          <button class="btn btn-sm btn-glass" onclick="resetAuctionTimer()">↺ 15s</button>
+        </div>
+      </div>
+      <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+    </div>
+
+    <!-- LIVE 3-TEAM BID & SKIP STATUS STRIP (EVERYONE SEES THIS!) -->
+    <div class="live-teams-strip" id="liveTeamsStrip"></div>
+
+    <!-- LIVE BID HISTORY STRIP -->
+    <div class="bid-history-strip" id="bidHistoryStrip">
+      <span class="bh-label">📜 Bid Log</span>
+      <div class="bh-items" id="bidHistoryItems"><span style="color:#94a3b8;">Waiting for opening bid...</span></div>
+    </div>
+
+    <!-- ADMIN CONTROLS (ONLY FOR ADMIN) -->
+    <div id="adminControls" class="admin-only">
+      <div class="stage-grid">
+        <div class="field field-player">
+          <label for="currPlayerSelect">Current Player ▼</label>
+          <select id="currPlayerSelect" onchange="onPlayerSelectChange()"></select>
+        </div>
+        <div class="field">
+          <label for="basePriceSelect">Base ₹ ▼</label>
+          <select id="basePriceSelect" onchange="onAdminBidEdit()"></select>
+        </div>
+        <div class="field field-price">
+          <label for="soldPriceSelect">Sold ₹ ▼ (5–170)</label>
+          <select id="soldPriceSelect" onchange="onAdminBidEdit()"></select>
+        </div>
+        <div class="field field-team">
+          <label for="soldToSelect">Sold To ▼</label>
+          <select id="soldToSelect" onchange="onAdminBidEdit()"></select>
+        </div>
+      </div>
+
+      <div class="quick-bids">
+        <div class="bid-bumps">
+          <span>Raise Bid</span>
+          <button class="btn-bump" onclick="bumpPrice(1)">+₹1</button>
+          <button class="btn-bump" onclick="bumpPrice(5)">+₹5</button>
+          <button class="btn-bump" onclick="bumpPrice(10)">+₹10</button>
+          <button class="btn-bump" onclick="bumpPrice(20)">+₹20</button>
+          <button class="btn btn-sm btn-glass" onclick="resetCurrentSkips()" title="Clear skips for current player">↺ Reset Skips</button>
+        </div>
+        <div class="stage-actions">
+          <button class="btn btn-unsold" onclick="confirmAction('Unsold')">✕ Unsold</button>
+          <button class="btn btn-sold" onclick="confirmAction('Sold')">🔨 Sold &amp; Next</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OWNER BIDDING DECK (ONLY FOR TEAM A / B / C OWNERS!) -->
+    <div id="ownerDeck" class="owner-deck" style="display:none;">
+      <div class="owner-deck-head">
+        <span id="ownerDeckTitle" style="color:#fff;font-size:13.5px;">🏏 YOUR BIDDING DECK</span>
+        <span class="owner-reserve-note" id="ownerReserveNote">Max Bid: ₹155 (₹45 reserved for 9 slots)</span>
+      </div>
+      <div class="owner-bid-grid" id="ownerBidButtons"></div>
+      <div class="owner-deck-foot">
+        <div class="owner-status-banner" id="ownerStatusBanner">Ready to bid!</div>
+        <button class="btn-owner-skip" id="ownerSkipBtn" onclick="sendOwnerSkip()">✕ Skip This Player</button>
+      </div>
+    </div>
+
+    <!-- VIEWER BAR (ONLY FOR READ-ONLY VIEWERS!) -->
+    <div id="viewerBar" class="viewer-bar" style="display:none;">
+      👁️ LIVE VIEWER MODE — Real-time auction broadcast (Read-Only)
+    </div>
+  </div>
+
+  <!-- AUTOMATIC FRANCHISE SQUADS -->
+  <div class="squads-wrap" id="squadsContainer"></div>
+
+  <!-- MASTER PLAYER LIST -->
+  <div class="sec-hdr teal page-break">
+    <span>📋 MASTER PLAYER LIST (35 Players — Auto-Updated)</span>
+    <div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;">
+      <span id="masterCountMeta" style="font-size:11px;color:#fde68a;">0 / 35 Named</span>
+      <button class="btn btn-sm btn-glass no-print admin-only" id="masterToggleBtn" onclick="toggleMasterPool()" style="height:26px;padding:0 9px;font-size:11px;">➕ Maximize</button>
+    </div>
+  </div>
+  <div class="master-card minimized" id="masterCard">
+    <div class="master-tools no-print admin-only">
+      
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-teal" onclick="openPasteModal()">📋 Paste All 35 Names</button>
+        <button class="btn btn-sm btn-outline" onclick="clearAuctionResultsOnly()">🔄 Reset Bids Only</button>
+      </div>
+    </div>
+    <table class="master-table">
+      <thead>
+        <tr>
+          <th class="num" style="width:42px;">No.</th>
+          <th>Player Name</th>
+          <th class="num" style="width:68px;">Base ₹</th>
+          <th class="num" style="width:72px;">Sold ₹</th>
+          <th class="num" style="width:100px;">Sold To</th>
+          <th class="num" style="width:76px;">Status</th>
+          <th class="num no-print admin-only" style="width:52px;">Edit</th>
+        </tr>
+      </thead>
+      <tbody id="masterTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- AUDIT LOG (ADMIN, OWNERS & VIEWERS; CLEAR IS ADMIN-ONLY) -->
+  <div class="sec-hdr no-print" style="margin-top:16px;">
+    <span>📜 AUCTION AUDIT LOG</span>
+    <div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;">
+      <span id="auditCountMeta" style="font-size:11px;color:#fde68a;">0 Events</span>
+      <button class="btn btn-sm btn-danger admin-only" onclick="clearAuditLog()" style="height:24px;padding:0 9px;font-size:10.5px;">🗑️ Clear</button>
+    </div>
+  </div>
+  <div class="audit-card no-print">
+    <div class="audit-list" id="auditLogList">
+      <div style="color:#64748b;text-align:center;padding:8px;">No audit events recorded yet.</div>
+    </div>
+  </div>
+
+  <!-- PROFESSIONAL DEVELOPER FOOTER -->
+  <footer class="dev-footer">
+    <span class="dev-footer-left">🏏 Cricket Tournament Auction • Live Pro Edition</span>
+    <span class="dev-footer-sig">Crafted by <span class="dev-copy">©</span> <strong>Zeeshad</strong></span>
+  </footer>
+
+</div>
+
+<!-- IPL SOLD / UNSOLD BROADCAST FLASH -->
+<div class="ipl-flash no-print" id="iplFlash">
+  <div class="ipl-flash-stamp" id="flashStamp">🔨 SOLD!</div>
+  <div class="ipl-flash-main" id="flashMain"></div>
+  <div class="ipl-flash-sub" id="flashSub"></div>
+</div>
+
+<!-- LIVE SETUP & SHARE LINKS MODAL (ADMIN ONLY) -->
+<div class="modal-bg no-print" id="liveModal">
+  <div class="modal">
+    <h3>🔗 Live Multi-Device Setup &amp; Share Links</h3>
+    
+      <div class="live-setup-box">
+        <div class="field" style="margin-bottom:10px;">
+          <label>Room Code (Auto-Generated or Custom)</label>
+          <input type="text" id="roomCodeInput" placeholder="AUCTION-4829" maxlength="24">
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-gold" style="flex:1;" onclick="connectLive()">📡 Start Live P2P Room</button>
+          <button class="btn btn-outline" onclick="disconnectLive()" id="disconnectLiveBtn" style="display:none;">Stop Room</button>
+        </div>
+        <div class="setup-hint">
+          <strong>Zero Account Needed:</strong> Keep this Admin tab open &amp; awake during auction. Share the links below on WhatsApp — owners &amp; viewers connect directly to your device!
+        </div>
+      </div>
+        
+    <div id="shareLinksSection" style="display:none;">
+      <p style="margin:0 0 8px 0;font-size:12px;font-weight:800;color:#0f172a;">Share these role-based links on WhatsApp:</p>
+      <div class="share-links-list" id="shareLinksList"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('liveModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK PASTE MODAL -->
+<div class="modal-bg no-print" id="pasteModal">
+  <div class="modal">
+    <h3>📋 Paste Player Names (Max 35)</h3>
+    <p style="margin:0 0 8px 0;font-size:12px;color:#475569;">Har line mein ek naam likhein ya WhatsApp list seedha paste karein:</p>
+    <textarea id="pasteInput" placeholder="Rahul&#10;Virat&#10;Rohit&#10;Bumrah&#10;..."></textarea>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('pasteModal')">Cancel</button>
+      <button class="btn btn-teal" onclick="applyPastedNames()">✓ Fill Master List</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-bg no-print" id="settingsModal">
+  <div class="modal">
+    <h3>⚙️ Tournament Settings</h3>
+    <div class="modal-grid">
+      <div class="field"><label>Purse per Team (₹)</label><input type="number" id="setPurse" min="10" max="10000"></div>
+      <div class="field"><label>Max Players / Team</label><input type="number" id="setMaxPlayers" min="1" max="35"></div>
+      <div class="field"><label>Default Base Price (₹)</label><input type="number" id="setBasePrice" min="1" max="100"></div>
+      <div class="field"><label>Total Player Slots</label><input type="number" id="setTotalPlayers" min="10" max="60"></div>
+    </div>
+    <div style="border-top:1px solid #e2e8f0;padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-sm btn-danger" onclick="factoryReset()">🗑️ Full Reset All</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline" onclick="closeModal('settingsModal')">Cancel</button>
+        <button class="btn btn-teal" onclick="saveSettings()">✓ Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INSTANT TEAM POSTER MODAL -->
+<div class="modal-bg no-print" id="posterModal">
+  <div class="modal">
+    <h3>🖼️ Instant Team Poster</h3>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
+      <select id="posterTeamSelect" onchange="renderPosterPreview()" style="flex:1;height:38px;border-radius:8px;border:1.5px solid var(--line);font-weight:800;padding:0 10px;">
+        <option value="A">Team A</option>
+        <option value="B">Team B</option>
+        <option value="C">Team C</option>
+      </select>
+      <button class="btn btn-sm btn-teal" onclick="downloadPosterPNG()">⬇️ Download PNG</button>
+    </div>
+    <div class="poster-preview-wrap" id="posterPreview"></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('posterModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFETTI CELEBRATION CANVAS -->
+<canvas id="confettiCanvas" class="no-print"></canvas>
+
+<!-- QR CODE SHARE MODAL -->
+<div class="modal-bg no-print" id="qrModal">
+  <div class="modal" style="max-width:360px;">
+    <h3 id="qrModalTitle">📱 Scan QR to Join</h3>
+    <div class="qr-box">
+      <img id="qrModalImg" src="" alt="QR Code">
+      <div class="qr-url-preview" id="qrModalUrl"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-sm btn-outline" onclick="copyCurrentQrUrl()">📋 Copy Link</button>
+      <button class="btn btn-sm btn-teal" onclick="closeModal('qrModal')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast no-print" id="toast">
+  <span id="toastMsg"></span>
+  <button id="toastUndoBtn" onclick="undoLast()" style="display:none;">Undo</button>
+</div>
+
+<script>
+const STORAGE_KEY = "cricket_mega_auction_live_p2p_v1";
+const URL_PARAMS = new URLSearchParams(window.location.search);
+const RAW_ROLE = (URL_PARAMS.get("role") || "admin").trim();
+const CURRENT_ROLE = ["A", "B", "C", "viewer", "admin"].includes(RAW_ROLE) ? RAW_ROLE : "admin";
+const IS_ADMIN = (CURRENT_ROLE === "admin");
+const IS_OWNER = ["A", "B", "C"].includes(CURRENT_ROLE);
+const IS_VIEWER = (CURRENT_ROLE === "viewer");
+
+function makeEmptyLiveBid(playerId = null, basePrice = 5) {
+  return {
+    playerId,
+    basePrice,
+    amount: 0,
+    team: "",
+    skips: { A: false, B: false, C: false },
+    history: [],
+    timerEndAt: playerId ? (Date.now() + 15000) : 0,
+    timerPaused: false,
+    timerRem: 15,
+    updatedAt: Date.now()
+  };
+}
+
+function makeDefaultState() {
+  const players = [];
+  for (let i = 1; i <= 35; i++) {
+    players.push({ id: i, name: "", base: 5, sold: null, team: "", status: "Pending" });
+  }
+  return {
+    settings: { purse: 200, maxPlayers: 10, defaultBase: 5, totalPlayers: 35 },
+    teams: { A: "Team A", B: "Team B", C: "Team C" },
+    mode: "random",
+    currentPlayerId: null,
+    players: players,
+    liveBid: makeEmptyLiveBid(null, 5),
+    lastFlash: null,
+    masterMinimized: true,
+    auditLog: [],
+    history: []
+  };
+}
+
+let state = loadState();
+let toastTimer = null;
+let flashTimer = null;
+let lastSeenFlashAt = 0;
+
+function loadState() {
+  if (!IS_ADMIN) return makeDefaultState();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("cricket_auction_app_v2_state");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.players) && parsed.settings && parsed.teams) {
+        if (!parsed.liveBid) parsed.liveBid = makeEmptyLiveBid(parsed.currentPlayerId, parsed.settings.defaultBase);
+        if (!parsed.liveBid.skips) parsed.liveBid.skips = { A: false, B: false, C: false };
+        if (typeof parsed.masterMinimized !== "boolean") parsed.masterMinimized = true;
+        if (!parsed.history) parsed.history = [];
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return makeDefaultState();
+}
+
+function saveState() {
+  if (!IS_ADMIN) return;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function applyRemoteState(remote) {
+  if (!remote) return;
+  isApplyingRemote = true;
+  const arrPlayers = Array.isArray(remote.players) ? remote.players : Object.values(remote.players || {});
+  state.settings = remote.settings || state.settings;
+  state.teams = remote.teams || state.teams;
+  state.mode = remote.mode || state.mode;
+  state.currentPlayerId = remote.currentPlayerId || null;
+  if (arrPlayers.length) state.players = arrPlayers;
+  state.liveBid = remote.liveBid || makeEmptyLiveBid(state.currentPlayerId, state.settings.defaultBase);
+  if (!state.liveBid.skips) state.liveBid.skips = { A: false, B: false, C: false };
+  if (Array.isArray(remote.auditLog)) state.auditLog = remote.auditLog;
+  else if (remote.auditLog && typeof remote.auditLog === "object") state.auditLog = Object.values(remote.auditLog);
+  state.masterMinimized = !!remote.masterMinimized;
+
+  const newBidKey = `${state.liveBid.playerId}_${state.liveBid.amount}_${state.liveBid.team}`;
+  if (state.liveBid.amount > 0 && newBidKey !== lastKnownBidKey) {
+    lastKnownBidKey = newBidKey;
+    lastTickSecondPlayed = -1;
+    playBidChime();
+  }
+  if (remote.lastFlash && remote.lastFlash.at && remote.lastFlash.at > lastSeenFlashAt) {
+    lastSeenFlashAt = remote.lastFlash.at;
+    showIplFlash(remote.lastFlash.stamp, remote.lastFlash.main, remote.lastFlash.sub, remote.lastFlash.team || "");
+    if (String(remote.lastFlash.stamp || "").includes("SOLD!")) playSoldHammerCelebration();
+    else playUnsoldSound();
+  }
+
+  if (IS_ADMIN) saveState();
+  renderAll();
+  isApplyingRemote = false;
+}
+
+function syncNow() {
+  saveState();
+  pushStateToLive();
+}
+
+function pushHistory() {
+  if (!IS_ADMIN) return;
+  const snap = JSON.stringify({
+    players: state.players,
+    currentPlayerId: state.currentPlayerId,
+    mode: state.mode,
+    liveBid: state.liveBid
+  });
+  state.history.push(snap);
+  if (state.history.length > 30) state.history.shift();
+}
+
+function undoLast() {
+  if (!IS_ADMIN || !state.history.length) return;
+  const prev = JSON.parse(state.history.pop());
+  state.players = prev.players;
+  state.currentPlayerId = prev.currentPlayerId;
+  state.mode = prev.mode;
+  state.liveBid = prev.liveBid || makeEmptyLiveBid(state.currentPlayerId, state.settings.defaultBase);
+  addAuditEvent("undo", "Undo", "Reverted last auction action");
+  syncNow();
+  renderAll();
+  showToast("↩ Last action undone!", false);
+}
+
+function showToast(msg, allowUndo = false) {
+  const el = document.getElementById("toast");
+  document.getElementById("toastMsg").textContent = msg;
+  document.getElementById("toastUndoBtn").style.display = (allowUndo && IS_ADMIN) ? "inline-block" : "none";
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3500);
+}
+
+function showIplFlash(stamp, mainText, subText, teamKey = "") {
+  const el = document.getElementById("iplFlash");
+  el.classList.remove("flash-team-A", "flash-team-B", "flash-team-C", "flash-unsold");
+  if (["A", "B", "C"].includes(teamKey)) {
+    el.classList.add("flash-team-" + teamKey);
+    const spot = document.querySelector(".ipl-spotlight");
+    if (spot) {
+      spot.classList.remove("pulse-A", "pulse-B", "pulse-C");
+      void spot.offsetWidth;
+      spot.classList.add("pulse-" + teamKey);
+      setTimeout(() => spot.classList.remove("pulse-" + teamKey), 1200);
+    }
+    launchTeamConfetti(teamKey);
+  } else if (String(stamp || "").includes("UNSOLD")) {
+    el.classList.add("flash-unsold");
+  }
+  document.getElementById("flashStamp").textContent = stamp;
+  document.getElementById("flashMain").textContent = mainText;
+  document.getElementById("flashSub").textContent = subText;
+  el.classList.add("show");
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => el.classList.remove("show"), 1900);
+}
+
+/* ============================================================================
+   REAL AUCTION SOUND ENGINE (WEB AUDIO API — ZERO EXTERNAL FILES!)
+   ============================================================================ */
+let soundEnabled = true;
+try {
+  const sPref = localStorage.getItem("cma_sound_enabled");
+  if (sPref === "0") soundEnabled = false;
+} catch (e) {}
+
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function updateSoundBtnUI() {
+  const btn = document.getElementById("soundToggleBtn");
+  if (!btn) return;
+  btn.textContent = soundEnabled ? "🔊 Sound ON" : "🔇 Muted";
+  btn.classList.toggle("muted", !soundEnabled);
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  try { localStorage.setItem("cma_sound_enabled", soundEnabled ? "1" : "0"); } catch (e) {}
+  updateSoundBtnUI();
+  if (soundEnabled) {
+    playBidChime();
+    speakAuctioneer("Sound on");
+    showToast("🔊 Auction Sound & Voice ON!", false);
+  } else {
+    try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+    showToast("🔇 Sound Muted", false);
+  }
+}
+
+/* ============================================================================
+   SMOOTH MULTI-VOICE AUCTIONEER ENGINE (5 SELECTABLE VOICES)
+   ============================================================================ */
+const VOICE_PRESETS = [
+  { id: "0", label: "🎙️ Smooth Male",     gender: "male",   pitch: 0.95, rate: 0.94, langPref: ["en-IN", "en-GB", "en-US"] },
+  { id: "1", label: "🎙️ Deep Auctioneer", gender: "male",   pitch: 0.86, rate: 0.91, langPref: ["en-GB", "en-US", "en-IN"] },
+  { id: "2", label: "🎙️ Crisp Studio",    gender: "male",   pitch: 1.02, rate: 0.98, langPref: ["en-US", "en-GB", "en-IN"] },
+  { id: "3", label: "🎙️ Energetic Host",  gender: "male",   pitch: 1.06, rate: 1.04, langPref: ["en-IN", "en-US", "en-GB"] },
+  { id: "4", label: "🎙️ Clear Female",    gender: "female", pitch: 1.02, rate: 0.95, langPref: ["en-IN", "en-GB", "en-US"] }
+];
+
+let selectedVoicePreset = "0";
+try {
+  const vp = localStorage.getItem("cma_voice_preset");
+  if (vp && VOICE_PRESETS.some(p => p.id === vp)) selectedVoicePreset = vp;
+} catch (e) {}
+
+let resolvedVoicesMap = {};
+
+function buildVoiceMap() {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  const all = window.speechSynthesis.getVoices() || [];
+  if (!all.length) return;
+  const en = all.filter(v => /^en[-_]/i.test(v.lang || ""));
+  const pool = en.length ? en : all;
+
+  const maleHints = [
+    "rishi", "prabhat", "google uk english male", "daniel", "david",
+    "mark", "george", "guy", "ryan", "alex", "aaron", "arthur", "oliver", "james", "matthew", "male"
+  ];
+  const femaleHints = [
+    "veena", "lekha", "neerja", "samantha", "karen", "victoria", "google uk english female",
+    "zira", "hazel", "susan", "fiona", "moira", "tessa", "ava", "aria", "jenny", "female"
+  ];
+
+  const males = pool.filter(v => {
+    const nm = (v.name || "").toLowerCase();
+    return maleHints.some(h => nm.includes(h)) || !femaleHints.some(h => nm.includes(h));
+  });
+  const females = pool.filter(v => {
+    const nm = (v.name || "").toLowerCase();
+    return femaleHints.some(h => nm.includes(h));
+  });
+
+  const maleList = males.length ? males : pool;
+  const femaleList = females.length ? females : pool;
+
+  VOICE_PRESETS.forEach((preset, idx) => {
+    const list = preset.gender === "female" ? femaleList : maleList;
+    let chosen = null;
+    for (const lp of preset.langPref) {
+      const match = list.find(v => (v.lang || "").toLowerCase().startsWith(lp.toLowerCase()));
+      if (match && !Object.values(resolvedVoicesMap).includes(match)) { chosen = match; break; }
+    }
+    if (!chosen) chosen = list[idx % list.length] || pool[0];
+    resolvedVoicesMap[preset.id] = chosen;
+  });
+}
+
+function updateVoiceSelectUI() {
+  const sel = document.getElementById("voiceSelect");
+  if (sel) sel.value = selectedVoicePreset;
+}
+
+function onVoicePresetChange() {
+  const sel = document.getElementById("voiceSelect");
+  if (!sel) return;
+  selectedVoicePreset = sel.value;
+  try { localStorage.setItem("cma_voice_preset", selectedVoicePreset); } catch (e) {}
+  const preset = VOICE_PRESETS.find(p => p.id === selectedVoicePreset) || VOICE_PRESETS[0];
+  if (soundEnabled) {
+    speakAuctioneer("Going once, going twice, player sold!");
+  }
+  showToast(`🎙️ Voice: ${preset.label.replace("🎙️ ", "")}`, false);
+}
+
+if (typeof window !== "undefined" && "speechSynthesis" in window) {
+  buildVoiceMap();
+  window.speechSynthesis.onvoiceschanged = () => buildVoiceMap();
+}
+
+function speakAuctioneer(text) {
+  if (!soundEnabled) return;
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    if (!Object.keys(resolvedVoicesMap).length) buildVoiceMap();
+    const preset = VOICE_PRESETS.find(p => p.id === selectedVoicePreset) || VOICE_PRESETS[0];
+    const voice = resolvedVoicesMap[preset.id] || null;
+    const utter = new SpeechSynthesisUtterance(text);
+    if (voice) {
+      utter.voice = voice;
+      utter.lang = voice.lang || "en-IN";
+    } else {
+      utter.lang = "en-IN";
+    }
+    utter.pitch = preset.pitch;
+    utter.rate = preset.rate;
+    utter.volume = 1.0;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+
+
+// 1. Crisp Bid Chime (two-note bright bell)
+function playBidChime() {
+  if (!soundEnabled) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  [880, 1318.5].forEach((freq, idx) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+    gain.gain.setValueAtTime(0.001, now + idx * 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.06 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.28);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now + idx * 0.06);
+    osc.stop(now + idx * 0.06 + 0.3);
+  });
+}
+
+// 2. Last 3 Seconds Tick-Tick
+function playTickSound(secLeft) {
+  if (!soundEnabled) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(secLeft === 1 ? 1180 : 920, now);
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(0.25, now + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.12);
+}
+
+// 3. Hammer Strike + IPL Celebration Fanfare (Sold!)
+function playSoldHammerCelebration() {
+  if (!soundEnabled) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // Wooden gavel / hammer thud (low pitch drop)
+  const hOsc = ctx.createOscillator();
+  const hGain = ctx.createGain();
+  hOsc.type = "sine";
+  hOsc.frequency.setValueAtTime(190, now);
+  hOsc.frequency.exponentialRampToValueAtTime(48, now + 0.14);
+  hGain.gain.setValueAtTime(0.42, now);
+  hGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+  hOsc.connect(hGain); hGain.connect(ctx.destination);
+  hOsc.start(now); hOsc.stop(now + 0.2);
+
+  // Celebration chord fanfare (C5 - E5 - G5 - C6)
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((freq, i) => {
+    const start = now + 0.16 + i * 0.085;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.exponentialRampToValueAtTime(0.24, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(start); osc.stop(start + 0.48);
+  });
+
+  // Male Auctioneer Voice: "Player Sold!"
+  setTimeout(() => speakAuctioneer("Player Sold!"), 140);
+}
+
+// 4. Unsold Low Buzzer
+function playUnsoldSound() {
+  if (!soundEnabled) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(220, now);
+  osc.frequency.linearRampToValueAtTime(140, now + 0.32);
+  gain.gain.setValueAtTime(0.14, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(now); osc.stop(now + 0.36);
+
+  // Male Auctioneer Voice: "Player Unsold!"
+  setTimeout(() => speakAuctioneer("Player Unsold!"), 140);
+}
+
+/* ============================================================================
+   15-SECOND LIVE COUNTDOWN TIMER ENGINE
+   ============================================================================ */
+let lastTickSecondPlayed = -1;
+let lastKnownBidKey = "";
+let lastTimerEndAt = 0;
+let lastAnnouncedPhase = "";
+
+function resetAuctionTimer() {
+  if (!IS_ADMIN || !state.currentPlayerId) return;
+  state.liveBid.timerEndAt = Date.now() + 15000;
+  state.liveBid.timerPaused = false;
+  state.liveBid.timerRem = 15;
+  state.liveBid.updatedAt = Date.now();
+  lastTickSecondPlayed = -1;
+  syncNow();
+  updateTimerUI();
+  showToast("⏱️ 15s Timer Reset!", false);
+}
+
+function toggleTimerPause() {
+  if (!IS_ADMIN || !state.currentPlayerId) return;
+  const lb = state.liveBid;
+  if (lb.timerPaused) {
+    const rem = Math.max(1, Number(lb.timerRem) || 15);
+    lb.timerEndAt = Date.now() + rem * 1000;
+    lb.timerPaused = false;
+  } else {
+    const remMs = Math.max(0, (Number(lb.timerEndAt) || 0) - Date.now());
+    lb.timerRem = Math.ceil(remMs / 1000);
+    lb.timerPaused = true;
+  }
+  lb.updatedAt = Date.now();
+  syncNow();
+  updateTimerUI();
+}
+
+function updateTimerUI() {
+  const wrap = document.getElementById("timerWrap");
+  const clk = document.getElementById("timerClock");
+  const call = document.getElementById("timerCall");
+  const fill = document.getElementById("timerFill");
+  const pBtn = document.getElementById("timerPauseBtn");
+  if (!wrap || !clk || !call || !fill) return;
+
+  const p = state.players.find(x => x.id === state.currentPlayerId);
+  const lb = state.liveBid || makeEmptyLiveBid();
+
+  wrap.classList.remove("warn", "urgent");
+
+  if (!p || !p.name || !p.name.trim() || p.status === "Sold") {
+    clk.textContent = "15s";
+    call.textContent = "WAITING FOR PLAYER";
+    fill.style.width = "100%";
+    if (pBtn) pBtn.textContent = "⏸ Pause";
+    return;
+  }
+
+  let remSec = 15;
+  if (lb.timerPaused) {
+    remSec = Math.max(0, Math.min(15, Number(lb.timerRem) || 0));
+    clk.textContent = remSec + "s";
+    call.textContent = "⏸ TIMER PAUSED";
+    fill.style.width = ((remSec / 15) * 100) + "%";
+    if (pBtn) pBtn.textContent = "▶ Resume";
+    return;
+  }
+
+  if (pBtn) pBtn.textContent = "⏸ Pause";
+  const endAt = Number(lb.timerEndAt) || 0;
+  if (!endAt) {
+    clk.textContent = "15s";
+    call.textContent = "BIDDING OPEN";
+    fill.style.width = "100%";
+    return;
+  }
+
+  if (endAt !== lastTimerEndAt) {
+    lastTimerEndAt = endAt;
+    lastAnnouncedPhase = "";
+    lastTickSecondPlayed = -1;
+  }
+
+  const remMs = Math.max(0, endAt - Date.now());
+  remSec = Math.ceil(remMs / 1000);
+  clk.textContent = remSec + "s";
+  fill.style.width = Math.min(100, (remMs / 15000) * 100) + "%";
+
+  if (remSec === 0) {
+    wrap.classList.add("urgent");
+    call.textContent = lb.amount > 0 ? "🔨 TIME UP — FINAL CALL!" : "⏱️ TIME UP — UNSOLD?";
+  } else if (remSec <= 3) {
+    wrap.classList.add("urgent");
+    call.textContent = "🔥 GOING TWICE... " + remSec + "!";
+    if (lastAnnouncedPhase !== "twice") {
+      lastAnnouncedPhase = "twice";
+      speakAuctioneer("Going twice!");
+    }
+    if (lastTickSecondPlayed !== remSec) {
+      lastTickSecondPlayed = remSec;
+      playTickSound(remSec);
+    }
+  } else if (remSec <= 5) {
+    wrap.classList.add("urgent");
+    call.textContent = "⚡ GOING TWICE...";
+    if (lastAnnouncedPhase !== "twice") {
+      lastAnnouncedPhase = "twice";
+      speakAuctioneer("Going twice!");
+    }
+  } else if (remSec <= 10) {
+    wrap.classList.add("warn");
+    call.textContent = "⏳ GOING ONCE...";
+    if (lastAnnouncedPhase === "") {
+      lastAnnouncedPhase = "once";
+      speakAuctioneer("Going once!");
+    }
+  } else {
+    call.textContent = lb.amount > 0 ? `LIVE BIDDING • ₹${lb.amount}` : "BIDDING OPEN • 15s";
+  }
+}
+
+setInterval(updateTimerUI, 250);
+
+/* ============================================================================
+   LIVE BID HISTORY & TOP BUYS TICKER RENDERERS
+   ============================================================================ */
+function getFilteredBidLog(hist) {
+  const out = [];
+  let maxBidSoFar = 0;
+  (hist || []).forEach(item => {
+    if (!item || typeof item !== "object") return;
+    if (item.type === "skip") {
+      out.push(item);
+      return;
+    }
+    const amt = Number(item.amount) || 0;
+    if (amt > maxBidSoFar) {
+      maxBidSoFar = amt;
+      out.push(item);
+    }
+  });
+  return out;
+}
+
+function renderBidHistory() {
+  const box = document.getElementById("bidHistoryItems");
+  if (!box) return;
+  const lb = state.liveBid || makeEmptyLiveBid();
+  const rawHist = Array.isArray(lb.history) ? lb.history : (lb.history ? Object.values(lb.history) : []);
+  const hist = getFilteredBidLog(rawHist);
+  if (hist.length === 0) {
+    if (state.lastFlash && state.lastFlash.main) {
+      box.innerHTML = `<span class="bh-item" style="opacity:0.85;">Last: ${esc(state.lastFlash.main)} (${esc(state.lastFlash.sub || state.lastFlash.stamp)})</span><span class="bh-arrow">•</span><span style="color:#94a3b8;font-weight:600;">Waiting for opening bid...</span>`;
+    } else {
+      box.innerHTML = '<span style="color:#94a3b8;font-weight:600;">Waiting for opening bid...</span>';
+    }
+    return;
+  }
+  box.innerHTML = hist.map((item, idx) => {
+    const isLatest = (idx === hist.length - 1);
+    const tName = item.team ? (state.teams[item.team] || ("Team " + item.team)) : "Bid";
+    if (item.type === "skip") {
+      return `<span class="bh-item skip">✕ ${esc(tName)} Skipped</span>`;
+    }
+    return `<span class="bh-item ${isLatest ? "latest" : ""}">${esc(tName)} ₹${item.amount}</span>`;
+  }).join('<span class="bh-arrow">→</span>');
+  const strip = document.getElementById("bidHistoryStrip");
+  if (strip) strip.scrollLeft = strip.scrollWidth;
+}
+
+function renderTopBuysTicker() {
+  const box = document.getElementById("topBuysList");
+  if (!box) return;
+  const soldPlayers = state.players
+    .filter(p => p && p.status === "Sold" && p.name && p.name.trim() && Number(p.sold) > 0)
+    .sort((a, b) => (Number(b.sold) || 0) - (Number(a.sold) || 0))
+    .slice(0, 3);
+
+  if (soldPlayers.length === 0) {
+    box.innerHTML = '<span style="color:#94a3b8;font-size:12px;">No players sold yet — Top Buys will appear here live!</span>';
+    return;
+  }
+  box.innerHTML = soldPlayers.map((p, idx) => {
+    const tName = state.teams[p.team] || ("Team " + p.team);
+    const medal = idx === 0 ? "👑" : `${idx + 1}.`;
+    return `<span class="tb-chip"><span class="tb-rank">${medal}</span><span>${esc(formatProName(p.name))}</span><span class="tb-price">₹${p.sold}</span><span class="tb-team">(${esc(tName)})</span></span>`;
+  }).join("");
+  const dur = Math.max(18, Math.min(34, 14 + soldPlayers.length * 3));
+  box.style.setProperty("--ticker-dur", dur + "s");
+}
+
+
+/* ============================================================================
+   SMART MAX BID LOCK FORMULA:
+   Reserved = (SlotsRemaining - 1) * DefaultBasePrice
+   MaxBid   = RemainingPurse - Reserved  (0 if Squad Full)
+   ============================================================================ */
+function getTeamStats(teamKey) {
+  const squad = state.players.filter(p => p.status === "Sold" && p.team === teamKey);
+  const spent = squad.reduce((sum, p) => sum + (Number(p.sold) || 0), 0);
+  const totalBase = squad.reduce((sum, p) => sum + (Number(p.base) || state.settings.defaultBase), 0);
+  const bought = squad.length;
+  const remPurse = state.settings.purse - spent;
+  const remSlots = state.settings.maxPlayers - bought;
+  const reserved = remSlots > 1 ? (remSlots - 1) * Number(state.settings.defaultBase || 5) : 0;
+  const maxBid = remSlots <= 0 ? 0 : Math.max(0, remPurse - reserved);
+  return { squad, spent, totalBase, bought, remPurse, remSlots, reserved, maxBid };
+}
+
+function getNamedPlayers() {
+  return state.players.filter(p => p && p.name && p.name.trim() !== "");
+}
+
+function getEligibleForMode(mode) {
+  const named = getNamedPlayers();
+  if (mode === "random") return named.filter(p => p.status === "Pending");
+  if (mode === "random_unsold") return named.filter(p => p.status === "Unsold");
+  return named.filter(p => p.status !== "Sold");
+}
+
+function pickNextSerialPlayer(afterId, preferUnsold) {
+  const named = getNamedPlayers().sort((a, b) => a.id - b.id);
+  const pending = named.filter(p => p.status === "Pending");
+  const unsold = named.filter(p => p.status === "Unsold");
+  if (preferUnsold && unsold.length > 0) {
+    const nextU = unsold.find(p => p.id > afterId) || unsold.find(p => p.id !== afterId) || unsold[0];
+    return nextU ? nextU.id : null;
+  }
+  if (pending.length > 0) {
+    const nextP = pending.find(p => p.id > afterId) || pending[0];
+    return nextP ? nextP.id : null;
+  }
+  if (unsold.length > 0) {
+    const nextU = unsold.find(p => p.id > afterId) || unsold.find(p => p.id !== afterId) || unsold[0];
+    return nextU ? nextU.id : null;
+  }
+  return null;
+}
+
+function resetLiveBidForCurrent() {
+  const p = state.players.find(x => x.id === state.currentPlayerId);
+  const bp = p ? (p.base || state.settings.defaultBase) : state.settings.defaultBase;
+  state.liveBid = makeEmptyLiveBid(state.currentPlayerId, bp);
+}
+
+function resetCurrentSkips() {
+  if (!IS_ADMIN) return;
+  state.liveBid.skips = { A: false, B: false, C: false };
+  state.liveBid.updatedAt = Date.now();
+  syncNow();
+  renderAll();
+  showToast("↺ Skips reset for current player.");
+}
+
+function pickNextRandom(forceDifferent = false) {
+  if (!IS_ADMIN) return;
+  const pool = getEligibleForMode(state.mode === "manual" ? "random" : state.mode);
+  if (pool.length === 0) {
+    state.currentPlayerId = null;
+    resetLiveBidForCurrent();
+    syncNow();
+    renderStage();
+    if (forceDifferent) showToast(state.mode === "random_unsold" ? "No Unsold players left!" : "No Pending players left!");
+    return;
+  }
+  let candidates = pool;
+  if (forceDifferent && pool.length > 1 && state.currentPlayerId !== null) {
+    candidates = pool.filter(p => p.id !== state.currentPlayerId);
+  }
+  const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+  state.currentPlayerId = chosen.id;
+  resetLiveBidForCurrent();
+  syncNow();
+  renderStage();
+}
+
+function populateStaticDropdowns() {
+  const baseEl = document.getElementById("basePriceSelect");
+  const curBase = baseEl.value || String(state.settings.defaultBase);
+  baseEl.innerHTML = "";
+  const baseOpts = [5, 10, 15, 20, 25, 30, 40, 50];
+  if (!baseOpts.includes(state.settings.defaultBase)) baseOpts.unshift(state.settings.defaultBase);
+  baseOpts.forEach(v => {
+    const o = document.createElement("option");
+    o.value = String(v); o.textContent = "₹" + v;
+    baseEl.appendChild(o);
+  });
+  baseEl.value = curBase;
+
+  const soldEl = document.getElementById("soldPriceSelect");
+  const curSold = soldEl.value;
+  soldEl.innerHTML = '<option value="">-- Price ₹ --</option>';
+  for (let v = 5; v <= 170; v++) {
+    const o = document.createElement("option");
+    o.value = String(v); o.textContent = "₹" + v;
+    soldEl.appendChild(o);
+  }
+  soldEl.value = curSold;
+}
+
+function renderSoldToDropdown() {
+  const teamEl = document.getElementById("soldToSelect");
+  const curTeam = teamEl.value;
+  const opts = ['<option value="">-- Select Team --</option>'];
+  ["A", "B", "C"].forEach(k => {
+    const st = getTeamStats(k);
+    const full = st.remSlots <= 0;
+    opts.push(`<option value="${k}" ${full ? "disabled" : ""}>${esc(state.teams[k])}${full ? " (FULL)" : ""}</option>`);
+  });
+  opts.push('<option value="Unsold">Unsold</option>');
+  teamEl.innerHTML = opts.join("");
+  if (curTeam && ["A", "B", "C"].includes(curTeam) && getTeamStats(curTeam).remSlots <= 0) {
+    teamEl.value = "";
+  } else {
+    teamEl.value = curTeam;
+  }
+}
+
+function formatProName(name) {
+  return name.trim().replace(/\s+/g, " ").replace(/([a-z])/g, m => m.toUpperCase());
+}
+
+function onModeChange() {
+  if (!IS_ADMIN) return;
+  state.mode = document.getElementById("modeSelect").value;
+  if (state.mode === "manual") {
+    state.currentPlayerId = pickNextSerialPlayer(0, false);
+    resetLiveBidForCurrent();
+  } else {
+    pickNextRandom(false);
+    return;
+  }
+  syncNow();
+  renderStage();
+}
+
+function onPlayerSelectChange() {
+  if (!IS_ADMIN) return;
+  const val = document.getElementById("currPlayerSelect").value;
+  state.currentPlayerId = val ? Number(val) : null;
+  const p = state.players.find(x => x.id === state.currentPlayerId);
+  resetLiveBidForCurrent();
+  if (p && p.status === "Sold") {
+    state.liveBid.amount = Number(p.sold) || 0;
+    state.liveBid.team = p.team || "";
+  }
+  syncNow();
+  renderStage();
+}
+
+function onAdminBidEdit() {
+  if (!IS_ADMIN) return;
+  const baseVal = Number(document.getElementById("basePriceSelect").value) || state.settings.defaultBase;
+  const soldVal = Number(document.getElementById("soldPriceSelect").value) || 0;
+  const teamVal = document.getElementById("soldToSelect").value;
+  state.liveBid.playerId = state.currentPlayerId;
+  state.liveBid.basePrice = baseVal;
+  const prevAmt = Number(state.liveBid.amount) || 0;
+  const prevTm = state.liveBid.team || "";
+  const cleanTeam = ["A", "B", "C"].includes(teamVal) ? teamVal : "";
+  if (cleanTeam) {
+    const st = getTeamStats(cleanTeam);
+    const p = state.players.find(x => x.id === state.currentPlayerId);
+    const sameTeam = (p && p.status === "Sold" && p.team === cleanTeam);
+    const effMax = sameTeam ? (st.maxBid + (Number(p.sold) || 0)) : st.maxBid;
+    if (!sameTeam && st.remSlots <= 0) {
+      showToast(`${state.teams[cleanTeam]} Squad is Full, Bidding Blocked`);
+      document.getElementById("soldToSelect").value = prevTm;
+      return;
+    }
+    if (soldVal > effMax) {
+      showToast(`Max Bid is ₹${effMax}, ₹${soldVal} Not Allowed`);
+      document.getElementById("soldPriceSelect").value = prevAmt > 0 && prevAmt <= effMax ? String(prevAmt) : "";
+      return;
+    }
+  }
+  state.liveBid.amount = soldVal;
+  state.liveBid.team = cleanTeam;
+
+  if (soldVal > prevAmt && soldVal > 0) {
+    if (!Array.isArray(state.liveBid.history)) state.liveBid.history = [];
+    const lastEntry = state.liveBid.history[state.liveBid.history.length - 1];
+    // If previous entry was the same price without a team, just attach the team to it cleanly
+    if (lastEntry && lastEntry.type === "bid" && lastEntry.amount === soldVal && !lastEntry.team && cleanTeam) {
+      lastEntry.team = cleanTeam;
+      lastEntry.at = Date.now();
+    } else {
+      state.liveBid.history.push({ type: "bid", team: cleanTeam, amount: soldVal, at: Date.now() });
+      if (state.liveBid.history.length > 25) state.liveBid.history.shift();
+    }
+    state.liveBid.timerEndAt = Date.now() + 15000;
+    state.liveBid.timerPaused = false;
+    state.liveBid.timerRem = 15;
+    lastTickSecondPlayed = -1;
+    lastKnownBidKey = `${state.liveBid.playerId}_${soldVal}_${cleanTeam}`;
+    playBidChime();
+  }
+  state.liveBid.updatedAt = Date.now();
+  syncNow();
+  renderSpotlightAndLiveStrip();
+}
+
+
+function adminSelectTeamChip(teamKey) {
+  if (!IS_ADMIN || !["A", "B", "C"].includes(teamKey)) return;
+  if (!state.currentPlayerId) {
+    showToast("⚠️ Pehle Current Player select karein!");
+    return;
+  }
+  const stChip = getTeamStats(teamKey);
+  if (stChip.remSlots <= 0) {
+    showToast(`${state.teams[teamKey]} Squad is Full, Bidding Blocked`);
+    return;
+  }
+  const soldEl = document.getElementById("soldPriceSelect");
+  const teamEl = document.getElementById("soldToSelect");
+  const baseVal = Number(document.getElementById("basePriceSelect").value) || state.settings.defaultBase;
+  if (!soldEl.value) {
+    soldEl.value = String(baseVal);
+  }
+  teamEl.value = teamKey;
+  if (state.liveBid && state.liveBid.skips && state.liveBid.skips[teamKey]) {
+    state.liveBid.skips[teamKey] = false;
+  }
+  onAdminBidEdit();
+}
+
+function bumpPrice(delta) {
+  if (!IS_ADMIN) return;
+  const baseVal = Number(document.getElementById("basePriceSelect").value) || state.settings.defaultBase;
+  const curVal = Number(document.getElementById("soldPriceSelect").value) || 0;
+  const nextVal = !curVal ? (delta === 1 ? baseVal : Math.min(170, baseVal + delta)) : Math.min(170, curVal + delta);
+  const teamChoice = document.getElementById("soldToSelect").value || (state.liveBid ? state.liveBid.team : "");
+  if (["A", "B", "C"].includes(teamChoice)) {
+    const st = getTeamStats(teamChoice);
+    const p = state.players.find(x => x.id === state.currentPlayerId);
+    const sameTeam = (p && p.status === "Sold" && p.team === teamChoice);
+    const effMax = sameTeam ? (st.maxBid + (Number(p.sold) || 0)) : st.maxBid;
+    if (!sameTeam && st.remSlots <= 0) {
+      showToast(`${state.teams[teamChoice]} Squad is Full, Bidding Blocked`);
+      return;
+    }
+    if (nextVal > effMax) {
+      showToast(`Max Bid is ₹${effMax}, ₹${nextVal} Not Allowed`);
+      return;
+    }
+  }
+  document.getElementById("soldPriceSelect").value = String(nextVal);
+  onAdminBidEdit();
+}
+
+function confirmAction(btnType) {
+  if (!IS_ADMIN) return;
+  const pid = Number(document.getElementById("currPlayerSelect").value) || state.currentPlayerId;
+  if (!pid) { showToast("⚠️ Pehle Current Player select karein!"); return; }
+  const player = state.players.find(p => p.id === pid);
+  if (!player || !player.name.trim()) { showToast("⚠️ Valid player name chahiye!"); return; }
+
+  const prevStatus = player.status;
+  const baseVal = Number(document.getElementById("basePriceSelect").value) || state.settings.defaultBase;
+  const soldVal = Number(document.getElementById("soldPriceSelect").value) || Number(state.liveBid.amount) || 0;
+  let teamChoice = document.getElementById("soldToSelect").value || state.liveBid.team;
+
+  if (btnType === "Unsold" || teamChoice === "Unsold") {
+    pushHistory();
+    player.base = baseVal; player.sold = null; player.team = ""; player.status = "Unsold";
+    state.lastFlash = { stamp: "✕ UNSOLD", main: `${player.id}. ${player.name}`, sub: "Available for Round 2 Re-Bid", at: Date.now() };
+    lastSeenFlashAt = state.lastFlash.at;
+    showIplFlash(state.lastFlash.stamp, state.lastFlash.main, state.lastFlash.sub);
+    playUnsoldSound();
+    addAuditEvent("unsold", `${player.id}. ${player.name}`, "Marked Unsold");
+    afterConfirmAutoRefresh(`✕ ${player.id}. ${player.name} marked Unsold`, pid, prevStatus === "Unsold");
+    return;
+  }
+
+  if (!teamChoice || !["A", "B", "C"].includes(teamChoice)) {
+    showToast("⚠️ Sold To mein Team A, B ya C select karein!");
+    return;
+  }
+  if (!soldVal || soldVal < 1) {
+    showToast("⚠️ Sold ₹ mein price select karein!");
+    return;
+  }
+
+  // Hard Block: Squad Full & Max Bid Ceiling (No bypass)
+  const st = getTeamStats(teamChoice);
+  const sameTeam = (player.status === "Sold" && player.team === teamChoice);
+  const effMax = sameTeam ? (st.maxBid + (Number(player.sold) || 0)) : st.maxBid;
+  if (!sameTeam && st.remSlots <= 0) {
+    showToast(`${state.teams[teamChoice]} Squad is Full, Bidding Blocked`);
+    return;
+  }
+  if (soldVal > effMax) {
+    showToast(`Max Bid is ₹${effMax}, ₹${soldVal} Not Allowed`);
+    return;
+  }
+
+  pushHistory();
+  player.base = baseVal; player.sold = soldVal; player.team = teamChoice; player.status = "Sold";
+  state.lastFlash = { stamp: "🔨 SOLD!", main: `${player.id}. ${player.name}`, sub: `${state.teams[teamChoice]} • ₹${soldVal}`, team: teamChoice, at: Date.now() };
+  lastSeenFlashAt = state.lastFlash.at;
+  showIplFlash(state.lastFlash.stamp, state.lastFlash.main, state.lastFlash.sub, teamChoice);
+  playSoldHammerCelebration();
+  addAuditEvent("sold", `${player.id}. ${player.name}`, `${state.teams[teamChoice]} • ₹${soldVal}`);
+  afterConfirmAutoRefresh(`✓ ${player.id}. ${player.name} → ${state.teams[teamChoice]} (₹${soldVal})`, pid, prevStatus === "Unsold");
+}
+
+function afterConfirmAutoRefresh(toastMessage, confirmedId, wasUnsoldRebid) {
+  if (state.mode === "random" || state.mode === "random_unsold") {
+    const nextPool = getEligibleForMode(state.mode);
+    state.currentPlayerId = nextPool.length ? nextPool[Math.floor(Math.random() * nextPool.length)].id : null;
+  } else {
+    state.currentPlayerId = pickNextSerialPlayer(confirmedId, wasUnsoldRebid);
+  }
+  resetLiveBidForCurrent();
+  syncNow();
+  renderAll();
+  showToast(toastMessage, true);
+}
+
+function editPlayerFromList(pid) {
+  if (!IS_ADMIN) return;
+  const p = state.players.find(x => x.id === pid);
+  if (!p || !p.name.trim()) return;
+  state.mode = "manual";
+  state.currentPlayerId = pid;
+  state.liveBid = makeEmptyLiveBid(pid, p.base || state.settings.defaultBase);
+  if (p.status === "Sold") {
+    state.liveBid.amount = Number(p.sold) || 0;
+    state.liveBid.team = p.team || "";
+  }
+  syncNow();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  showToast(`✎ Editing ${p.id}. ${p.name} — update & tap Sold!`);
+}
+
+function renameTeam(key, newVal) {
+  if (!IS_ADMIN) return;
+  state.teams[key] = newVal.trim() || ("Team " + key);
+  syncNow();
+  renderAll();
+}
+
+function updateMasterName(pid, val, inputEl) {
+  if (!IS_ADMIN) return;
+  const p = state.players.find(x => x.id === pid);
+  if (!p) return;
+  const wasBlank = !p.name.trim();
+  p.name = val;
+  if (!val.trim()) {
+    p.sold = null; p.team = ""; p.status = "Pending";
+    if (state.currentPlayerId === pid) { state.currentPlayerId = null; resetLiveBidForCurrent(); }
+  } else if (wasBlank && state.currentPlayerId === null) {
+    state.currentPlayerId = pid;
+    resetLiveBidForCurrent();
+  }
+  syncNow();
+  renderStage();
+  renderDashboard();
+  renderSquads();
+  renderTopBuysTicker();
+  renderAlerts();
+  updateHeaderCounts();
+  if (inputEl && inputEl.closest("tr")) {
+    const tr = inputEl.closest("tr");
+    const sp = tr.querySelector(".print-only-name");
+    if (sp) sp.textContent = p.name;
+    const mob = tr.querySelector(".m-mobile-meta");
+    if (mob) mob.innerHTML = buildMasterMobileMetaHtml(p);
+  }
+}
+
+/* ============================================================================
+   RENDERING FUNCTIONS (ROLE-AWARE!)
+   ============================================================================ */
+function applyRoleVisibility() {
+  document.querySelectorAll(".admin-only").forEach(el => {
+    if (!IS_ADMIN) el.style.display = "none";
+  });
+  const rb = document.getElementById("roleBadge");
+  if (IS_ADMIN) {
+    rb.textContent = "👑 ADMIN";
+    rb.classList.add("role-admin");
+  } else if (IS_OWNER) {
+    rb.textContent = `🏏 ${state.teams[CURRENT_ROLE]} OWNER`;
+  } else {
+    rb.textContent = "👁️ VIEWER";
+  }
+  document.getElementById("ownerDeck").style.display = IS_OWNER ? "block" : "none";
+  document.getElementById("viewerBar").style.display = IS_VIEWER ? "block" : "none";
+}
+
+function renderDashboard() {
+  const grid = document.getElementById("dashboardGrid");
+  grid.innerHTML = ["A", "B", "C"].map(k => {
+    const st = getTeamStats(k);
+    const pct = Math.min(100, Math.max(0, (st.spent / Math.max(1, state.settings.purse)) * 100));
+    const overPurse = st.remPurse < 0;
+    const overSlots = st.remSlots < 0;
+    const lowPurse = !overPurse && st.remPurse <= 25;
+    let flagText = "✓ READY", flagCls = "";
+    if (overPurse && overSlots) { flagText = "⚠ OVER PURSE & MAX"; flagCls = "warn"; }
+    else if (overPurse) { flagText = `⚠ OVER ₹${Math.abs(st.remPurse)}`; flagCls = "warn"; }
+    else if (overSlots) { flagText = `⚠ >${state.settings.maxPlayers} PLAYERS`; flagCls = "warn"; }
+    else if (st.remSlots === 0) { flagText = "★ SQUAD FULL"; flagCls = "full"; }
+
+    const hdrHtml = IS_ADMIN
+      ? `<input type="text" value="${esc(state.teams[k])}" onchange="renameTeam('${k}', this.value)" title="Tap to rename">`
+      : `<div class="team-name-ro">${esc(state.teams[k])}${CURRENT_ROLE === k ? " ★" : ""}</div>`;
+
+    return `
+      <div class="team-card t${k} ${(overPurse || overSlots) ? 'over' : ''} ${CURRENT_ROLE === k ? 'my-team' : ''}">
+        <div class="team-hdr">${hdrHtml}</div>
+        <div class="team-body">
+          <div class="purse-hero ${overPurse ? 'neg' : (lowPurse ? 'low' : '')}">
+            <small>Purse Left</small>
+            <strong>₹${st.remPurse}</strong>
+          </div>
+          <div class="stat-row"><span class="stat-lbl">Max Bid</span><span class="stat-val maxbid ${st.maxBid === 0 ? 'zero' : ''}">₹${st.maxBid}</span></div>
+          <div class="stat-row"><span class="stat-lbl">Bought</span><span class="stat-val">${st.bought} / ${state.settings.maxPlayers}</span></div>
+          <div class="stat-row"><span class="stat-lbl">Spent</span><span class="stat-val">₹${st.spent}</span></div>
+          <div class="stat-row"><span class="stat-lbl">Slots</span><span class="stat-val">${st.remSlots}</span></div>
+          <div class="pbar"><div class="pbar-fill ${overPurse ? 'neg' : ''}" style="width:${pct}%"></div></div>
+          <div class="team-flag ${flagCls}">${flagText}</div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function renderSpotlightAndLiveStrip() {
+  const p = state.players.find(x => x.id === state.currentPlayerId);
+  const lb = state.liveBid || makeEmptyLiveBid(state.currentPlayerId, state.settings.defaultBase);
+  const baseVal = Number(lb.basePrice || (p ? p.base : state.settings.defaultBase) || state.settings.defaultBase);
+  const bidAmt = Number(lb.amount) || 0;
+  const leadTeam = ["A", "B", "C"].includes(lb.team) ? lb.team : "";
+
+  const spotNo = document.getElementById("spotNo");
+  const spotName = document.getElementById("spotName");
+  const spotStatusText = document.getElementById("spotStatusText");
+  const spotBaseTag = document.getElementById("spotBaseTag");
+  const spotBidPill = document.getElementById("spotBidPill");
+  const spotDot = document.getElementById("spotDot");
+
+  spotBaseTag.textContent = `Base Price: ₹${baseVal}`;
+
+  if (!p || !p.name.trim()) {
+    const namedCnt = getNamedPlayers().length;
+    spotNo.textContent = "NO. —";
+    spotName.classList.add("is-placeholder");
+    spotName.textContent = namedCnt === 0 ? (IS_ADMIN ? "Add Players in Master List ↓" : "Waiting for Auctioneer...") : "All Players Done";
+    spotStatusText.textContent = namedCnt === 0 ? "Waiting for Players" : "Auction Complete";
+    spotDot.style.background = "#94a3b8"; spotDot.style.boxShadow = "none";
+    spotBidPill.classList.remove("active");
+  } else {
+    spotNo.textContent = `NO. ${p.id}`;
+    spotName.classList.remove("is-placeholder");
+    spotName.textContent = formatProName(p.name);
+
+    if (leadTeam) {
+      spotStatusText.textContent = `Leading Bid: ${state.teams[leadTeam]}`;
+      spotDot.style.background = "#f5c542"; spotDot.style.boxShadow = "0 0 8px #f5c542";
+    } else if (p.status === "Unsold") {
+      spotStatusText.textContent = "Unsold Re-Bid Open";
+      spotDot.style.background = "#fb923c"; spotDot.style.boxShadow = "0 0 8px #fb923c";
+    } else {
+      spotStatusText.textContent = "Bidding Open";
+      spotDot.style.background = "#34d399"; spotDot.style.boxShadow = "0 0 8px #34d399";
+    }
+
+    if (bidAmt > 0) {
+      spotBidPill.textContent = `Bid: ₹${bidAmt}`;
+      spotBidPill.classList.add("active");
+    } else {
+      spotBidPill.classList.remove("active");
+    }
+  }
+
+  // Render Live 3-Team Bid & Skip Strip (Admin can tap any team chip to select!)
+  const skips = lb.skips || { A: false, B: false, C: false };
+  document.getElementById("liveTeamsStrip").innerHTML = ["A", "B", "C"].map(k => {
+    const st = getTeamStats(k);
+    const isLead = (leadTeam === k && bidAmt > 0);
+    const isSelectedNoBid = (leadTeam === k && bidAmt === 0);
+    const isSkip = !!skips[k];
+    const isFull = st.remSlots <= 0;
+    let cls = "", stTxt = "Active";
+    if (isLead) { cls = "leading"; stTxt = `🏆 ₹${bidAmt}`; }
+    else if (isSelectedNoBid) { cls = "leading"; stTxt = "✓ Selected"; }
+    else if (isSkip) { cls = "skipped"; stTxt = "✕ Skipped"; }
+    else if (isFull) { cls = "skipped"; stTxt = "★ Full"; }
+    const tapAttr = IS_ADMIN ? ` onclick="adminSelectTeamChip('${k}')" title="Tap to select ${esc(state.teams[k])}"` : "";
+    return `
+      <div class="lt-chip lt-${k} ${cls} ${IS_ADMIN ? "admin-tap" : ""}"${tapAttr}>
+        <div class="lt-name">${esc(state.teams[k])}</div>
+        <div class="lt-state">${stTxt}</div>
+        <div class="lt-max">Max ₹${st.maxBid}</div>
+      </div>`;
+  }).join("");
+
+  renderBidHistory();
+  updateTimerUI();
+  if (IS_OWNER) renderOwnerDeck();
+}
+
+function renderOwnerDeck() {
+  const teamKey = CURRENT_ROLE;
+  const st = getTeamStats(teamKey);
+  const p = state.players.find(x => x.id === state.currentPlayerId);
+  const lb = state.liveBid || makeEmptyLiveBid(state.currentPlayerId, state.settings.defaultBase);
+  const baseVal = Number(lb.basePrice || (p ? p.base : state.settings.defaultBase) || state.settings.defaultBase);
+  const curBid = Number(lb.amount) || 0;
+  const isLeading = (lb.team === teamKey && curBid > 0);
+  const hasSkipped = !!(lb.skips && lb.skips[teamKey]);
+  const remAfterCurrent = Math.max(0, st.remSlots - 1);
+
+  document.getElementById("ownerDeckTitle").textContent = `🏏 ${state.teams[teamKey].toUpperCase()} BIDDING`;
+  document.getElementById("ownerReserveNote").textContent =
+    st.remSlots <= 0
+      ? `Squad Full (${st.bought}/${state.settings.maxPlayers})`
+      : `Max Bid: ₹${st.maxBid} (₹${st.reserved} reserved for ${remAfterCurrent} left)`;
+
+  const canBidNow = liveConnected && p && p.name.trim() && p.status !== "Sold" && !isLeading && !hasSkipped && st.remSlots > 0;
+
+  // Dynamic Bid Buttons honoring Smart Max Bid Lock!
+  let options = [];
+  if (curBid === 0) {
+    options = [
+      { label: "BASE BID", amt: baseVal },
+      { label: "+₹5", amt: baseVal + 5 },
+      { label: "+₹10", amt: baseVal + 10 },
+      { label: "+₹20", amt: baseVal + 20 },
+    ];
+  } else {
+    options = [
+      { label: "+₹1", amt: curBid + 1 },
+      { label: "+₹5", amt: curBid + 5 },
+      { label: "+₹10", amt: curBid + 10 },
+      { label: "+₹20", amt: curBid + 20 },
+    ];
+  }
+  // If +₹20 exceeds maxBid but maxBid is still valid & > minBid, replace 4th button with exact "MAX BID"
+  const minRequired = curBid > 0 ? curBid + 1 : baseVal;
+  if (st.maxBid >= minRequired && options[3].amt > st.maxBid && !options.some(o => o.amt === st.maxBid)) {
+    options[3] = { label: "MAX SAFE", amt: st.maxBid };
+  }
+
+  const validOptions = st.remSlots <= 0 ? [] : options.filter(opt => opt.amt >= minRequired && opt.amt <= st.maxBid);
+  if (!validOptions.length) {
+    document.getElementById("ownerBidButtons").innerHTML =
+      `<div style="grid-column:1/-1;text-align:center;padding:10px;font-size:12px;font-weight:800;color:#fca5a5;background:rgba(220,38,38,0.16);border:1px solid rgba(248,113,113,0.4);border-radius:9px;">🔒 Bidding Blocked — ${st.remSlots <= 0 ? "Squad Full" : "Max Bid ₹" + st.maxBid + " reached"}</div>`;
+  } else {
+    document.getElementById("ownerBidButtons").innerHTML = validOptions.map(opt => {
+      const disabled = !canBidNow;
+      return `
+        <button class="btn-owner-bid" ${disabled ? "disabled" : ""} onclick="sendOwnerBid(${opt.amt})">
+          <span>Bid ₹${opt.amt}</span>
+          <small>${opt.label}</small>
+        </button>`;
+    }).join("");
+  }
+
+  const banner = document.getElementById("ownerStatusBanner");
+  banner.className = "owner-status-banner";
+  if (!liveConnected) {
+    banner.textContent = "⏳ Connecting to Live Auction...";
+    banner.classList.add("locked");
+  } else if (!p || !p.name.trim()) {
+    banner.textContent = "⏳ Waiting for Admin to call next player...";
+  } else if (st.remSlots <= 0) {
+    banner.textContent = `★ Squad Full (${st.bought}/${state.settings.maxPlayers}) — Bidding Locked`;
+    banner.classList.add("locked");
+  } else if (isLeading) {
+    banner.textContent = `🏆 YOU HOLD HIGHEST BID (₹${curBid})`;
+    banner.classList.add("win");
+  } else if (hasSkipped) {
+    banner.textContent = "✕ You skipped this player — waiting for next";
+    banner.classList.add("locked");
+  } else if (minRequired > st.maxBid) {
+    banner.textContent = `🔒 Locked — Max Bid ₹${st.maxBid} (₹${st.reserved} reserved for ${remAfterCurrent} players)`;
+    banner.classList.add("locked");
+  } else {
+    banner.textContent = curBid === 0
+      ? `Tap Bid Base ₹${baseVal} or Skip`
+      : `Current Bid ₹${curBid} (${state.teams[lb.team] || "Open"}) — Next min ₹${minRequired}`;
+  }
+
+  const skipBtn = document.getElementById("ownerSkipBtn");
+  skipBtn.disabled = !(liveConnected && p && p.name.trim() && p.status !== "Sold" && !isLeading && !hasSkipped);
+}
+
+function renderStage() {
+  if (IS_ADMIN) {
+    document.getElementById("modeSelect").value = state.mode;
+    document.getElementById("skipBtn").style.display = state.mode === "manual" ? "none" : "inline-flex";
+    renderSoldToDropdown();
+
+    const named = getNamedPlayers().sort((a, b) => a.id - b.id);
+    const pending = named.filter(p => p.status === "Pending");
+    const unsold = named.filter(p => p.status === "Unsold");
+    const sold = named.filter(p => p.status === "Sold");
+    document.getElementById("poolCounter").textContent = `Pending: ${pending.length} • Unsold: ${unsold.length}`;
+
+    if (state.mode === "random" || state.mode === "random_unsold") {
+      const elig = getEligibleForMode(state.mode);
+      if (!elig.some(p => p.id === state.currentPlayerId)) {
+        state.currentPlayerId = elig.length ? elig[Math.floor(Math.random() * elig.length)].id : null;
+      }
+    }
+
+    const sel = document.getElementById("currPlayerSelect");
+    sel.innerHTML = "";
+    if (named.length === 0) {
+      sel.innerHTML = '<option value="">↓ Niche Master List mein naam likhein</option>';
+    } else {
+      const blankOpt = document.createElement("option");
+      blankOpt.value = "";
+      blankOpt.textContent = state.mode === "manual" ? "-- Select Player --" : (pending.length ? "-- Random Player --" : "✓ Round Done");
+      sel.appendChild(blankOpt);
+      [
+        { label: "Pending Players", list: pending },
+        { label: "Unsold Players", list: unsold },
+        { label: "Sold Players", list: sold },
+      ].forEach(g => {
+        if (!g.list.length) return;
+        const og = document.createElement("optgroup");
+        og.label = g.label;
+        g.list.forEach(p => {
+          const o = document.createElement("option");
+          o.value = String(p.id);
+          o.textContent = `${p.id}. ${p.name}`;
+          og.appendChild(o);
+        });
+        sel.appendChild(og);
+      });
+    }
+    sel.value = state.currentPlayerId ? String(state.currentPlayerId) : "";
+
+    // Sync Admin dropdowns with liveBid!
+    const lb = state.liveBid || makeEmptyLiveBid(state.currentPlayerId, state.settings.defaultBase);
+    document.getElementById("basePriceSelect").value = String(lb.basePrice || state.settings.defaultBase);
+    document.getElementById("soldPriceSelect").value = lb.amount ? String(lb.amount) : "";
+    document.getElementById("soldToSelect").value = lb.team || "";
+  }
+  renderSpotlightAndLiveStrip();
+}
+
+function renderSquads() {
+  const wrap = document.getElementById("squadsContainer");
+  wrap.innerHTML = ["A", "B", "C"].map(k => {
+    const st = getTeamStats(k);
+    let rowsHtml = "";
+    for (let i = 0; i < state.settings.maxPlayers; i++) {
+      const p = st.squad[i];
+      rowsHtml += `
+        <tr>
+          <td class="num" style="width:36px;font-weight:800;">${p ? (i + 1) : ""}</td>
+          <td style="font-weight:${p ? '700' : '400'};">${p ? esc(p.name) : "&nbsp;"}</td>
+          <td class="num" style="width:60px;color:#475569;">${p ? "₹" + p.base : ""}</td>
+          <td class="num" style="width:64px;font-weight:900;">${p ? "₹" + p.sold : ""}</td>
+          ${IS_ADMIN ? `<td class="num no-print" style="width:42px;">${p ? `<button class="row-action-btn" onclick="editPlayerFromList(${p.id})">✎</button>` : ""}</td>` : ""}
+        </tr>`;
+    }
+    return `
+      <div class="squad-card sq-${k}" id="squadCard_${k}">
+        <div class="sq-title">
+          <div class="sq-brand">
+            <span class="sq-chip-code">${k}</span>
+            <span class="sq-heading">${esc(state.teams[k])} Squad</span>
+          </div>
+          <button class="btn btn-sm btn-glass no-print sq-toggle-btn" id="squadToggleBtn_${k}" onclick="toggleSquadCard('${k}')">${squadMinimized[k] ? "➕ Maximize" : "➖ Minimize"}</button>
+        </div>
+        <div class="squad-body ${squadMinimized[k] ? "minimized" : ""}">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">No.</th>
+              <th>Player Name</th>
+              <th class="num">Base ₹</th>
+              <th class="num">Sold ₹</th>
+              ${IS_ADMIN ? `<th class="num no-print">Edit</th>` : ""}
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+
+        </table>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function buildMasterMobileMetaHtml(p) {
+  const hasName = p.name && p.name.trim() !== "";
+  if (!hasName) return `<span style="color:#94a3b8;font-size:11px;">—</span>`;
+  const teamHtml = (p.status === "Sold" && p.team)
+    ? `<span class="badge b-${p.team}">${esc(state.teams[p.team])}</span>`
+    : (p.status === "Unsold" ? `<span class="badge b-unsold">Unsold</span>` : `<span style="color:#94a3b8;">—</span>`);
+  const stHtml = p.status === "Sold"
+    ? `<span class="badge b-sold">Sold</span>`
+    : (p.status === "Unsold" ? `<span class="badge b-unsold">Unsold</span>` : `<span class="badge b-pending">Pending</span>`);
+  return `
+    <span class="m-chip"><small>Base:</small> ₹${p.base || state.settings.defaultBase}</span>
+    <span class="m-chip"><small>Sold:</small> ${p.sold ? "₹" + p.sold : "—"}</span>
+    <span class="m-chip">${teamHtml}</span>
+    <span class="m-chip">${stHtml}</span>`;
+}
+
+function renderMasterList() {
+  const tbody = document.getElementById("masterTableBody");
+  if (!IS_ADMIN && state.masterMinimized) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">🔒 Master Player List hidden by Admin</td></tr>`;
+    return;
+  }
+  const listToRender = IS_ADMIN ? state.players : state.players.filter(p => p.name && p.name.trim() !== "");
+  if (!IS_ADMIN && listToRender.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">Waiting for Admin to add players...</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = listToRender.map(p => {
+    const hasName = p.name && p.name.trim() !== "";
+    let teamBadge = "—";
+    if (p.status === "Sold" && p.team) teamBadge = `<span class="badge b-${p.team}">${esc(state.teams[p.team])}</span>`;
+    else if (p.status === "Unsold") teamBadge = `<span class="badge b-unsold">Unsold</span>`;
+    else if (hasName) teamBadge = `<span style="color:#94a3b8;font-size:12px;">Pending</span>`;
+
+    let stBadge = "";
+    if (p.status === "Sold") stBadge = `<span class="badge b-sold">Sold</span>`;
+    else if (p.status === "Unsold") stBadge = `<span class="badge b-unsold">Unsold</span>`;
+    else if (hasName) stBadge = `<span class="badge b-pending">Pending</span>`;
+
+    const nameCellHtml = IS_ADMIN
+      ? `<input class="master-name-input" type="text" value="${esc(p.name)}" placeholder="Player ${p.id} name..." onchange="updateMasterName(${p.id}, this.value, this)"><span class="print-only-name">${esc(p.name)}</span>`
+      : `<span class="master-name-ro">${esc(p.name)}</span>`;
+
+    return `
+      <tr>
+        <td class="num m-sn" style="font-weight:900;color:#0c6b58;">${p.id}.</td>
+        <td class="m-name">${nameCellHtml}</td>
+        <td class="num m-meta-cell" style="font-weight:700;color:#334155;">${hasName ? "₹" + (p.base || state.settings.defaultBase) : ""}</td>
+        <td class="num m-meta-cell" style="font-weight:900;">${p.sold ? "₹" + p.sold : ""}</td>
+        <td class="num m-meta-cell">${teamBadge}</td>
+        <td class="num m-meta-cell">${stBadge}</td>
+        ${IS_ADMIN ? `<td class="num m-edit no-print">${hasName ? `<button class="row-action-btn" onclick="editPlayerFromList(${p.id})">✎</button>` : ""}</td>` : ""}
+        <td class="m-mobile-meta no-print">${buildMasterMobileMetaHtml(p)}</td>
+      </tr>`;
+  }).join("");
+}
+
+function renderAlerts() {
+  const warnings = [];
+  ["A", "B", "C"].forEach(k => {
+    const st = getTeamStats(k);
+    if (st.remPurse < 0) warnings.push(`${state.teams[k]} Over ₹${state.settings.purse} Purse`);
+    if (st.remSlots < 0) warnings.push(`${state.teams[k]} > ${state.settings.maxPlayers} Players`);
+  });
+  const banner = document.getElementById("alertBanner");
+  if (warnings.length) {
+    banner.textContent = "⚠ WARNING: " + warnings.join("  •  ");
+    banner.classList.add("show");
+  } else {
+    banner.classList.remove("show");
+  }
+}
+
+function updateHeaderCounts() {
+  const named = getNamedPlayers();
+  const sold = named.filter(p => p.status === "Sold");
+  const totalSpent = sold.reduce((s, p) => s + (Number(p.sold) || 0), 0);
+  document.getElementById("topSummary").textContent =
+    `Sold: ${sold.length} / ${state.settings.totalPlayers} • Spent: ₹${totalSpent} • Purse ₹${state.settings.purse} / Team`;
+  document.getElementById("masterCountMeta").textContent = `${named.length} / ${state.settings.totalPlayers} Named`;
+  const uBtn = document.getElementById("undoBtn");
+  if (uBtn) uBtn.disabled = state.history.length === 0;
+  if (IS_OWNER) {
+    document.getElementById("roleBadge").textContent = `🏏 ${state.teams[CURRENT_ROLE]} OWNER`;
+  }
+}
+
+function renderShareLinks() {
+  const sec = document.getElementById("shareLinksSection");
+  const list = document.getElementById("shareLinksList");
+  if (!sec || !list) return;
+  if (!liveConnected) {
+    sec.style.display = "none";
+    return;
+  }
+  sec.style.display = "block";
+  const roles = [
+    { key: "A", title: `${state.teams.A} Owner Link`, desc: "Can Bid & Skip only for " + state.teams.A },
+    { key: "B", title: `${state.teams.B} Owner Link`, desc: "Can Bid & Skip only for " + state.teams.B },
+    { key: "C", title: `${state.teams.C} Owner Link`, desc: "Can Bid & Skip only for " + state.teams.C },
+    { key: "viewer", title: "👁️ Live Viewer Link", desc: "Read-only live scoreboard for audience" },
+  ];
+  list.innerHTML = roles.map(r => {
+    const url = buildRoleUrl(r.key);
+    const waText = encodeURIComponent(`🏏 *Cricket Mega Auction — ${r.title}*
+Join Live:
+${url}`);
+    return `
+      <div class="share-row">
+        <div class="share-row-info">
+          <strong>${esc(r.title)}</strong>
+          <small>${esc(r.desc)}</small>
+        </div>
+        <div class="share-row-btns">
+          <button class="btn btn-sm btn-qr" onclick="openQrModal('${esc(r.title)}', '${url.replace(/'/g, "\'")}')">📱 QR</button>
+          <button class="btn btn-sm btn-outline" onclick="copyText('${url.replace(/'/g, "\'")}', '${esc(r.title)}')">📋 Copy</button>
+          <a class="btn btn-sm btn-wa" style="text-decoration:none;" target="_blank" href="https://wa.me/?text=${waText}">WhatsApp</a>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function copyText(url, label) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => showToast(`📋 ${label} copied!`)).catch(() => prompt("Copy this link:", url));
+  } else {
+    prompt("Copy this link:", url);
+  }
+}
+
+function renderAll() {
+  populateStaticDropdowns();
+  renderDashboard();
+  renderStage();
+  renderSquads();
+  renderMasterList();
+  updateMasterToggleUI();
+  renderTopBuysTicker();
+  renderAlerts();
+  updateHeaderCounts();
+  renderAuditLog();
+  if (IS_ADMIN) { renderShareLinks(); }
+}
+
+// MODALS & ADMIN TOOLS
+function openLiveModal() {
+  renderShareLinks();
+  document.getElementById("liveModal").classList.add("open");
+}
+function openPasteModal() {
+  document.getElementById("pasteInput").value = state.players.map(p => p.name).filter(Boolean).join("\n");
+  document.getElementById("pasteModal").classList.add("open");
+}
+function applyPastedNames() {
+  const raw = document.getElementById("pasteInput").value;
+  const lines = raw.split(/\r?\n|,/).map(s => s.trim()).filter(Boolean);
+  pushHistory();
+  for (let i = 0; i < state.players.length; i++) {
+    const newName = lines[i] || "";
+    if (state.players[i].name !== newName) {
+      state.players[i].name = newName;
+      if (!newName) { state.players[i].sold = null; state.players[i].team = ""; state.players[i].status = "Pending"; }
+    }
+  }
+  closeModal("pasteModal");
+  if (state.mode === "manual") state.currentPlayerId = pickNextSerialPlayer(0, false);
+  else {
+    const elig = getEligibleForMode(state.mode);
+    state.currentPlayerId = elig.length ? elig[Math.floor(Math.random() * elig.length)].id : null;
+  }
+  resetLiveBidForCurrent();
+  syncNow();
+  renderAll();
+  showToast(`✓ ${Math.min(lines.length, state.players.length)} players added!`, true);
+}
+function openSettings() {
+  document.getElementById("setPurse").value = state.settings.purse;
+  document.getElementById("setMaxPlayers").value = state.settings.maxPlayers;
+  document.getElementById("setBasePrice").value = state.settings.defaultBase;
+  document.getElementById("setTotalPlayers").value = state.settings.totalPlayers;
+  document.getElementById("settingsModal").classList.add("open");
+}
+function saveSettings() {
+  const purse = Math.max(10, Number(document.getElementById("setPurse").value) || 200);
+  const maxP = Math.max(1, Number(document.getElementById("setMaxPlayers").value) || 10);
+  const baseP = Math.max(1, Number(document.getElementById("setBasePrice").value) || 5);
+  const totP = Math.min(60, Math.max(10, Number(document.getElementById("setTotalPlayers").value) || 35));
+  state.settings = { purse, maxPlayers: maxP, defaultBase: baseP, totalPlayers: totP };
+  while (state.players.length < totP) state.players.push({ id: state.players.length + 1, name: "", base: baseP, sold: null, team: "", status: "Pending" });
+  if (state.players.length > totP) state.players = state.players.slice(0, totP);
+  state.players.forEach(p => { if (p.status === "Pending") p.base = baseP; });
+  closeModal("settingsModal");
+  syncNow();
+  renderAll();
+  showToast("✓ Settings updated!");
+}
+function clearAuctionResultsOnly() {
+  if (!confirm("Sirf Sold/Unsold bids clear karein? (Player names safe rahenge)")) return;
+  pushHistory();
+  state.players.forEach(p => { p.base = state.settings.defaultBase; p.sold = null; p.team = ""; p.status = "Pending"; });
+  state.currentPlayerId = state.mode === "manual" ? pickNextSerialPlayer(0, false) : (getNamedPlayers()[0] ? getNamedPlayers()[0].id : null);
+  resetLiveBidForCurrent();
+  syncNow();
+  renderAll();
+  showToast("🔄 All bids reset!", true);
+}
+function factoryReset() {
+  if (!confirm("⚠️ Poora data delete ho jaayega. Sure?")) return;
+  state = makeDefaultState();
+  syncNow();
+  closeModal("settingsModal");
+  renderAll();
+  showToast("🗑️ Full reset complete!");
+}
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function exportCSV() {
+  const rows = [];
+  rows.push(["CRICKET MEGA AUCTION SUMMARY — © Zeeshad"]);
+  rows.push(["Team", "Players Bought", "Total Spent (Rs)", "Remaining Purse (Rs)", "Slots Remaining", "Max Bid Allowed (Rs)"]);
+  ["A", "B", "C"].forEach(k => {
+    const st = getTeamStats(k);
+    rows.push([state.teams[k], st.bought, st.spent, st.remPurse, st.remSlots, st.maxBid]);
+  });
+  rows.push([]);
+  ["A", "B", "C"].forEach(k => {
+    const st = getTeamStats(k);
+    rows.push([state.teams[k].toUpperCase() + " SQUAD"]);
+    rows.push(["Squad No.", "Player Name", "Base Price (Rs)", "Sold Price (Rs)"]);
+    st.squad.forEach((p, idx) => rows.push([idx + 1, p.name, p.base, p.sold]));
+    rows.push(["TOTAL", st.bought + " Players", st.totalBase, st.spent]);
+    rows.push([]);
+  });
+  rows.push(["MASTER PLAYER LIST"]);
+  rows.push(["No.", "Player Name", "Base Price (Rs)", "Sold Price (Rs)", "Sold To", "Status"]);
+  state.players.forEach(p => {
+    rows.push([p.id, p.name, p.name ? p.base : "", p.sold || "", p.team ? state.teams[p.team] : (p.status === "Unsold" ? "Unsold" : ""), p.name ? p.status : ""]);
+  });
+  const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Cricket_Tournament_Auction_Results.csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  showToast("📊 Excel (.csv) file downloaded!");
+}
+
+function esc(str) {
+  return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+// ============================================================================
+// LIVE SYNC ENGINE (P2P)
+// ============================================================================
+
+let peer = null;
+let hostConnections = [];
+let clientConn = null;
+let liveConnected = false;
+let liveConfig = { roomCode: "" };
+let isApplyingRemote = false;
+let reconnectTimer = null;
+
+function getBaseShareUrl() {
+  const u = new URL(window.location.href);
+  u.search = "";
+  u.hash = "";
+  return u.toString();
+}
+
+function buildRoleUrl(role) {
+  if (!liveConfig.roomCode) return "";
+  const base = getBaseShareUrl();
+  return `${base}?role=${encodeURIComponent(role)}&room=${encodeURIComponent(liveConfig.roomCode)}`;
+}
+
+function setSyncStatus(status, text) {
+  const pill = document.getElementById("syncStatusPill");
+  const txt = document.getElementById("syncStatusText");
+  if (!pill || !txt) return;
+  pill.className = "sync-pill " + status;
+  txt.textContent = text;
+}
+
+function cleanStateForSync() {
+  return {
+    settings: state.settings,
+    teams: state.teams,
+    mode: state.mode,
+    currentPlayerId: state.currentPlayerId,
+    players: state.players,
+    liveBid: state.liveBid,
+    lastFlash: state.lastFlash || null,
+    auditLog: Array.isArray(state.auditLog) ? state.auditLog.slice(0, 80) : [],
+    masterMinimized: !!state.masterMinimized,
+    updatedAt: Date.now()
+  };
+}
+
+function sanitizeRoomCode(raw) {
+  return (raw || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").toUpperCase() || ("AUC-" + Math.floor(1000 + Math.random() * 9000));
+}
+
+function peerIdForRoom(code) {
+  return "cma-zeeshad-live-" + code.toLowerCase();
+}
+
+function updateConnectedCount() {
+  if (CURRENT_ROLE !== "admin" || !liveConnected) return;
+  const active = hostConnections.filter(c => c.open).length;
+  setSyncStatus("online", `Live • ${liveConfig.roomCode} (${active})`);
+}
+
+function pushStateToLive() {
+  if (!liveConnected || isApplyingRemote || CURRENT_ROLE !== "admin") return;
+  const payload = { type: "STATE", data: cleanStateForSync() };
+  hostConnections = hostConnections.filter(c => c.open);
+  hostConnections.forEach(c => {
+    try { c.send(payload); } catch (e) {}
+  });
+  updateConnectedCount();
+}
+
+function handleIncomingFromOwner(conn, msg) {
+  if (!msg || typeof msg !== "object") return;
+  if (msg.type === "BID") {
+    const teamKey = msg.team;
+    const amount = Number(msg.amount);
+    if (!["A", "B", "C"].includes(teamKey)) return;
+    const p = state.players.find(x => x.id === state.currentPlayerId);
+    if (!p || !p.name.trim() || p.status === "Sold") {
+      conn.send({ type: "REJECT", reason: "No active player for bidding." });
+      return;
+    }
+    const lb = state.liveBid;
+    if (lb.skips && lb.skips[teamKey]) {
+      conn.send({ type: "REJECT", reason: "You already skipped this player." });
+      return;
+    }
+    if (lb.team === teamKey) {
+      conn.send({ type: "REJECT", reason: "You already hold the highest bid." });
+      return;
+    }
+    const basePrice = Number(lb.basePrice || p.base || state.settings.defaultBase);
+    const minBid = (Number(lb.amount) || 0) + 1;
+    if (amount < minBid) {
+      conn.send({ type: "REJECT", reason: `Bid must be at least ₹${minBid}.` });
+      return;
+    }
+    // Host-Authoritative Smart Max Bid Lock!
+    const st = getTeamStats(teamKey);
+    if (st.remSlots <= 0) {
+      conn.send({ type: "REJECT", reason: `${state.teams[teamKey]} Squad is Full, Bidding Blocked` });
+      return;
+    }
+    if (amount > st.maxBid) {
+      conn.send({ type: "REJECT", reason: `Max Bid is ₹${st.maxBid}, ₹${amount} Not Allowed` });
+      return;
+    }
+
+    const hist = Array.isArray(lb.history) ? lb.history.slice(-24) : [];
+    hist.push({ type: "bid", team: teamKey, amount: amount, at: Date.now() });
+    state.liveBid = {
+      playerId: p.id,
+      basePrice: basePrice,
+      amount: amount,
+      team: teamKey,
+      skips: lb.skips || { A: false, B: false, C: false },
+      history: hist,
+      timerEndAt: Date.now() + 15000,
+      timerPaused: false,
+      timerRem: 15,
+      updatedAt: Date.now()
+    };
+    lastTickSecondPlayed = -1;
+    lastKnownBidKey = `${p.id}_${amount}_${teamKey}`;
+    playBidChime();
+    addAuditEvent("bid", `${p.id}. ${p.name}`, `${state.teams[teamKey]} • ₹${amount}`);
+    saveState();
+    renderAll();
+    pushStateToLive();
+    conn.send({ type: "ACK", msg: `✓ Bid ₹${amount} accepted!` });
+    showToast(`🔔 ${state.teams[teamKey]} bid ₹${amount} for ${p.name}!`, false);
+  } else if (msg.type === "SKIP") {
+    const teamKey = msg.team;
+    if (!["A", "B", "C"].includes(teamKey)) return;
+    if (!state.currentPlayerId) return;
+    if (state.liveBid.team === teamKey) {
+      conn.send({ type: "REJECT", reason: "Cannot skip while you hold the highest bid." });
+      return;
+    }
+    state.liveBid.skips[teamKey] = true;
+    if (!Array.isArray(state.liveBid.history)) state.liveBid.history = [];
+    state.liveBid.history.push({ type: "skip", team: teamKey, at: Date.now() });
+    state.liveBid.updatedAt = Date.now();
+    addAuditEvent("bid", `Player #${state.currentPlayerId}`, `${state.teams[teamKey]} Skipped`);
+    saveState();
+    renderAll();
+    pushStateToLive();
+    conn.send({ type: "ACK", msg: "✕ You skipped this player." });
+    showToast(`✕ ${state.teams[teamKey]} skipped current player.`, false);
+  }
+}
+
+function connectLive(autoParams = null) {
+  if (typeof Peer === "undefined") {
+    showToast("⚠️ Internet connection required for Live P2P Sync.");
+    setSyncStatus("offline", "Offline");
+    return;
+  }
+  const roomCode = sanitizeRoomCode(autoParams ? autoParams.roomCode : document.getElementById("roomCodeInput").value);
+  disconnectLive(true);
+  liveConfig = { roomCode };
+
+  if (CURRENT_ROLE === "admin") {
+    try { localStorage.setItem(STORAGE_KEY + "_livecfg", JSON.stringify(liveConfig)); } catch (e) {}
+    const rmIn = document.getElementById("roomCodeInput");
+    if (rmIn) rmIn.value = roomCode;
+    setSyncStatus("connecting", "Starting Room...");
+
+    peer = new Peer(peerIdForRoom(roomCode), { debug: 1 });
+    peer.on("open", () => {
+      liveConnected = true;
+      updateConnectedCount();
+      const discBtn = document.getElementById("disconnectLiveBtn");
+      if (discBtn) discBtn.style.display = "inline-flex";
+      renderShareLinks();
+      showToast(`📡 Live P2P Room ${roomCode} started! Share links now.`, false);
+    });
+    peer.on("connection", conn => {
+      hostConnections.push(conn);
+      conn.on("open", () => {
+        conn.send({ type: "STATE", data: cleanStateForSync() });
+        updateConnectedCount();
+      });
+      conn.on("data", data => handleIncomingFromOwner(conn, data));
+      conn.on("close", () => {
+        hostConnections = hostConnections.filter(c => c !== conn);
+        updateConnectedCount();
+      });
+      conn.on("error", () => {
+        hostConnections = hostConnections.filter(c => c !== conn);
+        updateConnectedCount();
+      });
+    });
+    peer.on("error", err => {
+      console.error("PeerJS host error:", err);
+      if (err.type === "unavailable-id") {
+        showToast("⚠️ Room code already in use! Naya code daal kar try karein.");
+      } else {
+        showToast("⚠️ P2P error: " + (err.type || "Connection issue"));
+      }
+      setSyncStatus("offline", "Error");
+    });
+  } else {
+    // Owner or Viewer connects to Admin host
+    setSyncStatus("connecting", "Joining " + roomCode + "...");
+    peer = new Peer(undefined, { debug: 1 });
+    peer.on("open", () => {
+      connectToHost(roomCode);
+    });
+    peer.on("error", err => {
+      console.error("PeerJS client error:", err);
+      setSyncStatus("offline", "Host Offline");
+      scheduleClientReconnect(roomCode);
+    });
+  }
+}
+
+function connectToHost(roomCode) {
+  if (!peer || peer.destroyed) return;
+  clientConn = peer.connect(peerIdForRoom(roomCode), { reliable: true });
+  clientConn.on("open", () => {
+    liveConnected = true;
+    clearTimeout(reconnectTimer);
+    setSyncStatus("online", "Connected • " + roomCode);
+    showToast("📡 Connected to Live Auction!", false);
+  });
+  clientConn.on("data", msg => {
+    if (!msg || typeof msg !== "object") return;
+    if (msg.type === "STATE" && msg.data) {
+      applyRemoteState(msg.data);
+    } else if (msg.type === "ACK") {
+      showToast(msg.msg, false);
+    } else if (msg.type === "REJECT") {
+      showToast("⚠️ " + msg.reason, false);
+    }
+  });
+  clientConn.on("close", () => {
+    liveConnected = false;
+    setSyncStatus("connecting", "Reconnecting...");
+    scheduleClientReconnect(roomCode);
+  });
+  clientConn.on("error", () => {
+    liveConnected = false;
+    setSyncStatus("offline", "Disconnected");
+    scheduleClientReconnect(roomCode);
+  });
+}
+
+function scheduleClientReconnect(roomCode) {
+  clearTimeout(reconnectTimer);
+  reconnectTimer = setTimeout(() => {
+    if (!liveConnected && CURRENT_ROLE !== "admin") {
+      connectToHost(roomCode);
+    }
+  }, 3000);
+}
+
+function disconnectLive(silent = false) {
+  clearTimeout(reconnectTimer);
+  hostConnections.forEach(c => { try { c.close(); } catch (e) {} });
+  hostConnections = [];
+  if (clientConn) { try { clientConn.close(); } catch (e) {} clientConn = null; }
+  if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+  liveConnected = false;
+  setSyncStatus("offline", "Local Mode");
+  const discBtn = document.getElementById("disconnectLiveBtn");
+  if (discBtn) discBtn.style.display = "none";
+  if (!silent) {
+    renderShareLinks();
+    showToast("Live P2P room stopped.");
+  }
+}
+
+function sendOwnerBid(amount) {
+  if (!["A", "B", "C"].includes(CURRENT_ROLE)) return;
+  if (!liveConnected || !clientConn || !clientConn.open) {
+    showToast("⚠️ Admin host se connection nahi hai. Reconnecting...");
+    return;
+  }
+  clientConn.send({ type: "BID", team: CURRENT_ROLE, amount: amount });
+}
+
+function sendOwnerSkip() {
+  if (!["A", "B", "C"].includes(CURRENT_ROLE)) return;
+  if (!liveConnected || !clientConn || !clientConn.open) {
+    showToast("⚠️ Admin host se connection nahi hai.");
+    return;
+  }
+  clientConn.send({ type: "SKIP", team: CURRENT_ROLE });
+}
+
+function initLiveFromUrlOrStorage() {
+  const params = new URLSearchParams(window.location.search);
+  const urlRoom = params.get("room");
+  if (urlRoom) {
+    connectLive({ roomCode: urlRoom });
+    return;
+  }
+  if (CURRENT_ROLE === "admin") {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY + "_livecfg") || "null");
+      if (saved && saved.roomCode) {
+        document.getElementById("roomCodeInput").value = saved.roomCode;
+      } else {
+        document.getElementById("roomCodeInput").value = "AUC-" + Math.floor(1000 + Math.random() * 9000);
+      }
+    } catch (e) {}
+  } else {
+    setSyncStatus("offline", "Invalid Link");
+    showToast("⚠️ Live link mein room code missing hai.");
+  }
+}
+
+
+
+function updateMasterToggleUI() {
+  const card = document.getElementById("masterCard");
+  const btn = document.getElementById("masterToggleBtn");
+  const isMin = !!state.masterMinimized;
+  if (card) card.classList.toggle("minimized", isMin);
+  if (btn) {
+    if (!IS_ADMIN) {
+      btn.style.display = "none";
+    } else {
+      btn.textContent = isMin ? "➕ Maximize" : "➖ Minimize";
+    }
+  }
+}
+
+function toggleMasterPool() {
+  if (!IS_ADMIN) return;
+  state.masterMinimized = !state.masterMinimized;
+  syncNow();
+  updateMasterToggleUI();
+}
+
+
+const squadMinimized = { A: true, B: true, C: true };
+try {
+  const sm = JSON.parse(localStorage.getItem("cma_squad_minimized") || "null");
+  if (sm && typeof sm === "object") {
+    ["A", "B", "C"].forEach(k => { if (typeof sm[k] === "boolean") squadMinimized[k] = sm[k]; });
+  }
+} catch (e) {}
+
+function toggleSquadCard(k) {
+  if (!["A", "B", "C"].includes(k)) return;
+  squadMinimized[k] = !squadMinimized[k];
+  try { localStorage.setItem("cma_squad_minimized", JSON.stringify(squadMinimized)); } catch (e) {}
+  renderSquads();
+}
+
+
+function addAuditEvent(type, label, detail) {
+  if (!IS_ADMIN) return;
+  if (!Array.isArray(state.auditLog)) state.auditLog = [];
+  state.auditLog.unshift({
+    type: type || "info",
+    label: label || "",
+    detail: detail || "",
+    at: Date.now()
+  });
+  if (state.auditLog.length > 80) state.auditLog = state.auditLog.slice(0, 80);
+}
+
+function clearAuditLog() {
+  if (!IS_ADMIN) return;
+  const logs = Array.isArray(state.auditLog) ? state.auditLog : [];
+  if (!logs.length) {
+    showToast("Audit log already empty!");
+    return;
+  }
+  if (!confirm("Kya aap poora Audit Log clear karna chahte hain?")) return;
+  state.auditLog = [];
+  saveState();
+  renderAuditLog();
+  showToast("🗑️ Audit Log cleared!");
+}
+
+function renderAuditLog() {
+  const box = document.getElementById("auditLogList");
+  const meta = document.getElementById("auditCountMeta");
+  const logs = Array.isArray(state.auditLog) ? state.auditLog : [];
+  if (meta) meta.textContent = `${logs.length} Events`;
+  if (!box) return;
+  if (!logs.length) {
+    box.innerHTML = '<div style="color:#64748b;text-align:center;padding:8px;">No audit events recorded yet.</div>';
+    return;
+  }
+  box.innerHTML = logs.map(ev => {
+    const t = new Date(ev.at || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const tagCls = ev.type === "sold" ? "sold" : (ev.type === "unsold" ? "unsold" : (ev.type === "undo" ? "undo" : "bid"));
+    return `
+      <div class="audit-item">
+        <span class="audit-tag ${tagCls}">${esc(String(ev.type || "LOG").toUpperCase())}</span>
+        <div style="flex:1;min-width:0;"><strong>${esc(ev.label)}</strong> <span style="color:#475569;">${esc(ev.detail)}</span></div>
+        <span class="audit-time">${t}</span>
+      </div>`;
+  }).join("");
+}
+
+function openPosterModal() {
+  const sel = document.getElementById("posterTeamSelect");
+  if (sel) {
+    sel.options[0].textContent = state.teams.A || "Team A";
+    sel.options[1].textContent = state.teams.B || "Team B";
+    sel.options[2].textContent = state.teams.C || "Team C";
+  }
+  renderPosterPreview();
+  document.getElementById("posterModal").classList.add("open");
+}
+
+function renderPosterPreview() {
+  const k = (document.getElementById("posterTeamSelect") || {}).value || "A";
+  const st = getTeamStats(k);
+  const tName = state.teams[k] || ("Team " + k);
+  const items = st.squad.length
+    ? st.squad.map((p, i) => `<li><span>${i + 1}. ${esc(formatProName(p.name))}</span><span style="color:#fde07a;">₹${p.sold}</span></li>`).join("")
+    : `<li style="justify-content:center;color:#94a3b8;">No players drafted yet</li>`;
+  document.getElementById("posterPreview").innerHTML = `
+    <span class="poster-team-badge">OFFICIAL SQUAD ROSTER</span>
+    <h4 class="poster-title">${esc(tName)}</h4>
+    <div class="poster-meta">${st.bought}/${state.settings.maxPlayers} Players • Spent: ₹${st.spent} • Purse Left: ₹${st.remPurse}</div>
+    <ul class="poster-squad-list">${items}</ul>
+    <div class="poster-foot"><span>Cricket Mega Auction</span><span>© Zeeshad</span></div>
+  `;
+}
+
+function downloadPosterPNG() {
+  const k = (document.getElementById("posterTeamSelect") || {}).value || "A";
+  const st = getTeamStats(k);
+  const tName = state.teams[k] || ("Team " + k);
+  const canvas = document.createElement("canvas");
+  canvas.width = 720;
+  canvas.height = 900;
+  const ctx = canvas.getContext("2d");
+
+  const grad = ctx.createLinearGradient(0, 0, 720, 900);
+  grad.addColorStop(0, "#060d24");
+  grad.addColorStop(0.55, "#0f2461");
+  grad.addColorStop(1, "#071130");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 720, 900);
+
+  ctx.strokeStyle = "#f5c542";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(20, 20, 680, 860);
+
+  ctx.fillStyle = "#fde07a";
+  ctx.font = "bold 20px Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("CRICKET TOURNAMENT AUCTION • OFFICIAL SQUAD", 360, 82);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 44px Arial, sans-serif";
+  ctx.fillText(tName.toUpperCase(), 360, 140);
+
+  ctx.fillStyle = "#bae6fd";
+  ctx.font = "bold 20px Arial, sans-serif";
+  ctx.fillText(`${st.bought}/${state.settings.maxPlayers} Players  •  Spent: ₹${st.spent}  •  Purse Left: ₹${st.remPurse}`, 360, 185);
+
+  let y = 240;
+  if (!st.squad.length) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "bold 24px Arial, sans-serif";
+    ctx.fillText("No players drafted yet", 360, 340);
+  } else {
+    st.squad.forEach((p, idx) => {
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.fillRect(54, y - 30, 612, 46);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 22px Arial, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`${idx + 1}. ${formatProName(p.name)}`, 72, y);
+      ctx.fillStyle = "#fde07a";
+      ctx.textAlign = "right";
+      ctx.fillText(`₹${p.sold}`, 648, y);
+      y += 56;
+    });
+  }
+
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "bold 18px Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("Crafted by © Zeeshad", 360, 845);
+
+  const link = document.createElement("a");
+  link.download = `${tName.replace(/[^a-zA-Z0-9_-]/g, "_")}_Squad_Poster.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+  showToast(`🖼️ ${tName} poster downloaded!`);
+}
+
+
+// ============================================================================
+// v26: CONFETTI ENGINE, QR CODE MODAL & SCREEN WAKE LOCK HELPER
+// ============================================================================
+let confettiRaf = null;
+function launchTeamConfetti(teamKey) {
+  const canvas = document.getElementById("confettiCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const palettes = {
+    A: ["#1d6fe0", "#60a5fa", "#fde07a", "#ffffff"],
+    B: ["#169458", "#4ade80", "#fde07a", "#ffffff"],
+    C: ["#0d9488", "#2dd4bf", "#fde07a", "#ffffff"]
+  };
+  const colors = palettes[teamKey] || palettes.A;
+  const pieces = Array.from({ length: 75 }, () => ({
+    x: canvas.width * (0.2 + Math.random() * 0.6),
+    y: canvas.height * 0.18 + Math.random() * 40,
+    vx: (Math.random() - 0.5) * 9,
+    vy: -4 - Math.random() * 6,
+    size: 6 + Math.random() * 6,
+    rot: Math.random() * 360,
+    vr: (Math.random() - 0.5) * 12,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    life: 1
+  }));
+  if (confettiRaf) cancelAnimationFrame(confettiRaf);
+  function step() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.28;
+      p.rot += p.vr;
+      p.life -= 0.015;
+      if (p.life > 0 && p.y < canvas.height + 20) {
+        alive = true;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+        ctx.restore();
+      }
+    });
+    if (alive) confettiRaf = requestAnimationFrame(step);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  step();
+}
+
+let currentQrUrl = "";
+function openQrModal(title, url) {
+  currentQrUrl = url;
+  const t = document.getElementById("qrModalTitle");
+  const img = document.getElementById("qrModalImg");
+  const u = document.getElementById("qrModalUrl");
+  if (t) t.textContent = "📱 " + title;
+  if (img) img.src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=" + encodeURIComponent(url);
+  if (u) u.textContent = url;
+  document.getElementById("qrModal").classList.add("open");
+}
+
+function copyCurrentQrUrl() {
+  if (!currentQrUrl) return;
+  copyText(currentQrUrl, "Join Link");
+}
+
+
+
+// Boot
+applyRoleVisibility();
+updateMasterToggleUI();
+updateSoundBtnUI();
+updateVoiceSelectUI();
+renderAll();
+initLiveFromUrlOrStorage();
+</script>
+</body>
+</html>
