@@ -30,6 +30,8 @@
     --b-dark: #0b5734; --b-mid: #169458; --b-light: #ebf9f1; --b-badge: #c8f2dc; --b-text: #084428;
     /* Team C: Teal */
     --c-dark: #064e3b; --c-mid: #0d9488; --c-light: #ecfdf5; --c-badge: #ccfbf1; --c-text: #115e59;
+    /* Team D: Amber Bronze */
+    --d-dark: #78350f; --d-mid: #d97706; --d-light: #fffbeb; --d-badge: #fef3c7; --d-text: #78350f;
 
     --teal: #0b6352; --teal-light: #e8f7f3; --teal-border: #8ad3c3;
     --danger: #dc2626; --danger-light: #fee2e2;
@@ -274,7 +276,7 @@
   /* =========================================================================
      3-TEAM FRANCHISE DASHBOARD CARDS (BLUE / EMERALD / ROYAL PURPLE)
      ========================================================================= */
-  .dash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .dash-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
   .team-card {
     background: var(--card-surface); border-radius: var(--radius);
     overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.9);
@@ -468,7 +470,7 @@
   .timer-bar-wrap.urgent .timer-fill { background: linear-gradient(90deg, #dc2626, #f87171); }
 
   /* 3-TEAM TAP-TO-SELECT PADS (BLUE / EMERALD / ROYAL PURPLE) */
-  .live-teams-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .live-teams-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 10px; }
   .lt-chip {
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.15);
@@ -545,7 +547,7 @@
   }
   .field-player select { border: 2px solid var(--gold-400); color: #071130; font-size: 15px; }
   .field-price select { border: 2px solid #f59e0b; background: #fffbeb; color: #78350f; }
-  .field-team select { border: 2px solid #38bdf8; background: #f0f9ff; color: #0c4a6e; }
+  .field-team select { border: 2px solid #38bdf8; background: #f0f9ff; color: #0c4a6e; text-transform: uppercase; }
 
   .quick-bids {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -705,6 +707,7 @@
   /* =========================================================================
      MOBILE SYMMETRICAL POLISH
      ========================================================================= */
+  @media (max-width: 720px) { .dash-grid { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 620px) {
     .container { padding: 9px 8px; }
     .topbar { padding: 11px 12px; border-radius: 14px; }
@@ -866,6 +869,25 @@
     border-color: #2dd4bf !important;
     box-shadow: 0 18px 46px rgba(13, 148, 136, 0.58), 0 0 0 3px rgba(45, 212, 191, 0.35) !important;
   }
+  .tD .team-hdr { background: linear-gradient(135deg, var(--d-dark), var(--d-mid)); }
+  .tD .purse-hero { background: var(--d-light); color: var(--d-dark); border-color: #fde68a; }
+  .tD .pbar-fill { background: linear-gradient(90deg, var(--d-dark), #fbbf24); }
+  .lt-chip.lt-D { border-top-color: #fbbf24; }
+  .sq-D .sq-title { background: linear-gradient(135deg, var(--d-dark), var(--d-mid)); }
+  .sq-D th { background: var(--d-light); color: var(--d-dark); }
+  .sq-D .sq-foot td { background: var(--d-light); color: var(--d-dark); }
+  .b-D { background: var(--d-badge); color: var(--d-text); }
+  .ipl-flash.flash-team-D {
+    background: linear-gradient(135deg, #451a03 0%, #78350f 52%, #d97706 100%) !important;
+    border-color: #fbbf24 !important;
+    box-shadow: 0 18px 46px rgba(217, 119, 6, 0.58), 0 0 0 3px rgba(251, 191, 36, 0.35) !important;
+  }
+  @keyframes spotPulseD {
+    0%   { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.72), inset 0 0 28px rgba(251, 191, 36, 0.25); border-color: #fbbf24; }
+    50%  { box-shadow: 0 0 32px 6px rgba(217, 119, 6, 0.45), inset 0 0 42px rgba(251, 191, 36, 0.42); border-color: #fde07a; }
+    100% { box-shadow: none; }
+  }
+  .ipl-spotlight.pulse-D { animation: spotPulseD 1.15s ease-out; }
   .ipl-flash.flash-unsold {
     background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 55%, #b91c1c 100%) !important;
     border-color: #fca5a5 !important;
@@ -985,6 +1007,318 @@
     .master-name-input { display: none !important; }
     .print-only-name { display: inline !important; font-size: 11px !important; }
   }
+
+  .spot-photo-box {
+    width: 68px; height: 68px; border-radius: 50%; flex-shrink: 0;
+    background: rgba(16, 33, 82, 0.75);
+    border: 2.5px solid var(--gold-400);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; position: relative;
+  }
+  .spot-photo-box img {
+    width: 100%; height: 100%; object-fit: cover; display: none; border-radius: 50%;
+  }
+  .spot-photo-box.has-photo img { display: block; }
+  .spot-photo-box .spot-photo-fallback {
+    font-size: 26px; line-height: 1; color: #fde07a;
+  }
+  .spot-photo-box.has-photo .spot-photo-fallback { display: none; }
+  .poster-squad-list li .poster-p-left {
+    display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+  }
+  .poster-p-avatar {
+    width: 30px; height: 30px; border-radius: 50%; object-fit: cover;
+    border: 1.5px solid rgba(253, 224, 74, 0.8); flex-shrink: 0;
+  }
+  .poster-p-avatar-fb {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(253, 224, 74, 0.16); border: 1px solid rgba(253, 224, 74, 0.45);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0;
+  }
+
+
+  /* v37: Better team name fitting in header cards & active strip */
+  .dash-grid { grid-template-columns: repeat(var(--team-cols, 4), 1fr); }
+  .live-teams-strip { grid-template-columns: repeat(var(--team-cols, 4), 1fr); }
+  .team-hdr input {
+    white-space: normal; line-height: 1.2; padding: 4px 4px;
+    font-size: clamp(10.5px, 2.5vw, 12.5px); word-break: break-word;
+  }
+  .team-hdr .team-name-ro {
+    white-space: normal; line-height: 1.2; word-break: break-word;
+    font-size: clamp(10.5px, 2.5vw, 12.5px);
+    min-height: 2.4em; display: flex; align-items: center; justify-content: center;
+  }
+  .lt-name {
+    white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+    word-break: break-word; line-height: 1.15; font-size: clamp(9.8px, 2.3vw, 11px) !important;
+    min-height: 2.3em; display: flex; align-items: center; justify-content: center;
+  }
+  @media (max-width: 720px) {
+    .dash-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
+    .dash-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .live-teams-strip.cols-4 { grid-template-columns: repeat(2, 1fr); }
+    .live-teams-strip.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  }
+
+
+  /* v38: Print Posters Section (exact same look as Squad Poster, 3 or 4 teams dynamically) */
+  #printPostersSection { display: none; }
+  @media print {
+    #printPostersSection {
+      display: block !important;
+      page-break-before: always !important;
+      break-before: page !important;
+    }
+    .print-posters-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 10px !important;
+    }
+    .print-posters-grid .poster-preview-wrap {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+      padding: 12px !important;
+      border-radius: 12px !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .print-posters-grid .poster-title { font-size: 16px !important; margin: 5px 0 3px 0 !important; }
+    .print-posters-grid .poster-meta { font-size: 10.5px !important; margin-bottom: 7px !important; }
+    .print-posters-grid .poster-squad-list li { padding: 4px 8px !important; font-size: 11px !important; }
+    .print-posters-grid .poster-p-avatar,
+    .print-posters-grid .poster-p-avatar-fb { width: 22px !important; height: 22px !important; }
+    .print-posters-grid .poster-foot { font-size: 9.5px !important; margin-top: 7px !important; padding-top: 5px !important; }
+  }
+
+
+  /* v39: Refined Professional Under The Hammer Spotlight */
+  .ipl-spotlight {
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(245, 197, 66, 0.18) 0%, transparent 62%),
+      linear-gradient(180deg, rgba(6, 15, 42, 0.88) 0%, rgba(4, 9, 26, 0.92) 100%);
+    border: 1.5px solid rgba(245, 197, 66, 0.58);
+    border-radius: 16px;
+    padding: 13px 14px 11px 14px;
+    margin-bottom: 11px;
+    box-shadow: 0 10px 26px rgba(4, 9, 26, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    display: flex; flex-direction: column; gap: 11px;
+  }
+  .spot-main-row {
+    display: flex; align-items: center; gap: 11px; width: 100%;
+  }
+  .spot-no {
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(145deg, #ffe58f, #c98d12);
+    color: #071130; font-weight: 900; font-size: 13.5px; letter-spacing: 0.6px;
+    padding: 10px 12px; border-radius: 11px; white-space: nowrap; flex-shrink: 0;
+    min-width: 68px; align-self: stretch;
+    box-shadow: 0 4px 12px rgba(201, 141, 18, 0.35);
+  }
+  .spot-name-box {
+    flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+    background: linear-gradient(135deg, rgba(16, 33, 82, 0.78), rgba(10, 22, 58, 0.88));
+    border: 1px solid rgba(147, 197, 253, 0.38);
+    border-right: 3.5px solid var(--gold-400);
+    border-radius: 11px; padding: 11px 14px;
+    min-height: 68px;
+  }
+  .spot-photo-box {
+    width: 72px; height: 72px; border-radius: 50%; flex-shrink: 0;
+    background: radial-gradient(circle at 35% 30%, #1e3a8a, #0b193d);
+    border: 2.5px solid var(--gold-400);
+    box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.18), 0 6px 14px rgba(0, 0, 0, 0.4);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; position: relative;
+  }
+  .spot-sub-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 11.5px; font-weight: 800;
+  }
+  @media (max-width: 520px) {
+    .spot-main-row { gap: 8px; }
+    .spot-no { min-width: 54px; padding: 8px 8px; font-size: 11.5px; }
+    .spot-name-box { min-height: 58px; padding: 8px 10px; }
+    .spot-name { font-size: 18px; }
+    .spot-photo-box { width: 58px; height: 58px; }
+  }
+  .btn-photo-pick {
+    height: 30px; padding: 0 10px; font-size: 11px; border-radius: 8px;
+    background: #0f172a; color: #fde07a;
+    border: 1.5px solid rgba(245, 197, 66, 0.55); font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+
+
+  /* v42: Topbar pro polish, voice in settings, print poster HD, audit chronological */
+  .topbar {
+    background: linear-gradient(135deg, #050d26 0%, #0e225c 52%, #15317d 100%);
+    padding: 14px 16px 12px 16px;
+    border-radius: 18px;
+    border: 1.5px solid rgba(245, 197, 66, 0.55);
+    box-shadow: 0 14px 32px rgba(4, 9, 26, 0.45);
+  }
+  .topbar-sub { display: none !important; }
+  .audio-pill-group .voice-select { display: none !important; }
+  .audio-pill-group .btn-sound { border-radius: 7px !important; }
+  .pool-pills-row { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .pool-pill.sold-pill { color: #86efac; border-color: rgba(74, 222, 128, 0.45); }
+  .pool-pill.unsold-pill { color: #fca5a5; border-color: rgba(248, 113, 113, 0.45); }
+  .pool-pill.spent-pill { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.45); }
+  @media print {
+    .topbar-sub { display: none !important; }
+    .poster-preview-wrap {
+      background: linear-gradient(155deg, #050b1f 0%, #0d2057 52%, #060d24 100%) !important;
+      border: 2.5px solid #f5c542 !important;
+      box-shadow: none !important;
+    }
+    .poster-squad-list li .poster-p-left { font-weight: 800; }
+    .poster-p-avatar { width: 28px !important; height: 28px !important; border: 2px solid #f5c542 !important; }
+  }
+
+
+  /* v43: Pro Topbar, Timer Right Clock & Start/Stop Controls, Poster Photo Next to Amount */
+  .topbar {
+    background: linear-gradient(135deg, #040a1f 0%, #0b1d4d 55%, #122c73 100%);
+    padding: 14px 16px 12px 16px;
+    border-radius: 18px;
+    border: 1.5px solid rgba(245, 197, 66, 0.58);
+    box-shadow: 0 14px 34px rgba(4, 9, 26, 0.48);
+  }
+  .topbar-head { gap: 9px; }
+  .brand-row { align-items: center; gap: 10px; }
+  .brand { gap: 11px; flex: 1 1 auto; min-width: 0; }
+  .topbar h1 { white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; font-size: clamp(14.5px, 3.2vw, 18px) !important; letter-spacing: 0.5px !important; }
+  .brand-trophy {
+    width: 42px; height: 42px; border-radius: 12px;
+    border: 1px solid rgba(255, 242, 178, 0.7);
+    box-shadow: 0 6px 16px rgba(245, 197, 66, 0.35);
+  }
+  .topbar h1 { font-size: 18px; letter-spacing: 0.9px; }
+  .topbar-dock {
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid rgba(245, 197, 66, 0.2);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+
+  /* Timer layout: Going once/twice on left, Start/Stop + Reset in middle, big clock on far right */
+  .timer-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
+  .timer-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+  .timer-left .timer-clock { display: none !important; }
+  .timer-call { font-size: 11px; letter-spacing: 0.9px; padding: 4px 11px; white-space: nowrap; }
+  .timer-ctrls { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .timer-clock-right {
+    font-size: 26px; font-weight: 900; color: #38bdf8;
+    font-variant-numeric: tabular-nums; line-height: 1;
+    padding: 4px 12px; border-radius: 10px;
+    background: rgba(4, 9, 26, 0.65); border: 1.5px solid rgba(56, 189, 248, 0.45);
+    min-width: 72px; text-align: center; flex-shrink: 0;
+  }
+  .timer-bar-wrap.warn .timer-clock-right { color: #fbbf24; border-color: rgba(251, 191, 36, 0.65); }
+  .timer-bar-wrap.urgent .timer-clock-right { color: #fca5a5; border-color: #f87171; }
+
+  /* Poster list layout: Name on left, Amount + Circle Photo aligned on right */
+  .poster-squad-list li {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 700;
+  }
+  .poster-squad-list li .poster-p-left {
+    display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex: 1;
+  }
+  .poster-p-right {
+    display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; flex-shrink: 0;
+  }
+  .poster-p-amt {
+    color: #fde07a; font-weight: 900; font-variant-numeric: tabular-nums;
+    background: rgba(245, 197, 66, 0.14); border: 1px solid rgba(245, 197, 66, 0.38);
+    padding: 2px 9px; border-radius: 7px; font-size: 12.5px;
+  }
+  .poster-p-avatar {
+    width: 30px; height: 30px; border-radius: 50%; object-fit: cover;
+    border: 1.5px solid rgba(253, 224, 74, 0.85); flex-shrink: 0;
+  }
+  .poster-p-avatar-fb {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(253, 224, 74, 0.16); border: 1px solid rgba(253, 224, 74, 0.45);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0;
+  }
+  @media (max-width: 520px) {
+    .timer-clock-right { font-size: 22px; min-width: 60px; padding: 3px 9px; }
+    .timer-call { font-size: 10px; padding: 3px 8px; }
+  }
+
+
+  /* v45: Single Start/Stop toggle button, bigger timer bar & larger seconds box */
+  .timer-bar-wrap {
+    padding: 12px 14px !important;
+    border-radius: 14px !important;
+    gap: 10px !important;
+  }
+  .timer-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+  }
+  .timer-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex: 1 1 160px !important;
+    min-width: 0 !important;
+  }
+  .timer-call {
+    font-size: 12px !important;
+    padding: 5px 12px !important;
+    white-space: nowrap !important;
+  }
+  .timer-ctrls {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    flex-shrink: 0 !important;
+  }
+  .timer-ctrls .btn-sm {
+    height: 34px !important;
+    padding: 0 13px !important;
+    font-size: 12.5px !important;
+    border-radius: 9px !important;
+  }
+  .btn-toggle-start {
+    background: linear-gradient(135deg, #fde07a, #d49412) !important;
+    color: #071130 !important;
+    border: 1px solid #fde07a !important;
+  }
+  .btn-toggle-stop {
+    background: linear-gradient(135deg, #ef4444, #b91c1c) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(254, 202, 202, 0.65) !important;
+  }
+  .timer-clock-right {
+    font-size: 32px !important;
+    font-weight: 900 !important;
+    padding: 6px 16px !important;
+    border-radius: 12px !important;
+    min-width: 90px !important;
+    text-align: center !important;
+    flex-shrink: 0 !important;
+  }
+  .timer-track {
+    height: 7px !important;
+  }
+  @media (max-width: 560px) {
+    .timer-top { gap: 8px !important; }
+    .timer-left { flex: 1 1 100% !important; justify-content: space-between !important; }
+    .timer-ctrls { flex: 1 1 auto !important; }
+    .timer-ctrls .btn-sm { flex: 1 1 auto !important; height: 34px !important; font-size: 12px !important; }
+    .timer-clock-right { font-size: 28px !important; min-width: 78px !important; padding: 5px 12px !important; }
+  }
+
 </style>
 </head>
 <body>
@@ -1026,9 +1360,9 @@
       <div class="dock-group admin-only">
         <button class="btn btn-sm btn-live" onclick="openLiveModal()">🔗 Live Links</button>
         <button class="btn btn-sm btn-gold" onclick="openPosterModal()">🖼️ Poster</button>
-        <button class="btn btn-sm btn-glass" onclick="openSettings()">⚙️ Settings</button>
-        <button class="btn btn-sm btn-warn" onclick="undoLast()" id="undoBtn" disabled>↩ Undo</button>
         <button class="btn btn-sm btn-excel" onclick="exportCSV()">📊 Excel</button>
+        <button class="btn btn-sm btn-warn" onclick="undoLast()" id="undoBtn" disabled>↩ Undo</button>
+        <button class="btn btn-sm btn-glass" onclick="openSettings()">⚙️ Settings</button>
       </div>
     </div>
   </div>
@@ -1060,7 +1394,7 @@
         </select>
         <button class="btn btn-sm btn-gold" id="skipBtn" onclick="pickNextRandom(true)">🎲 Skip / Next</button>
       </div>
-      <div class="pool-pill" id="poolCounter">Pending: 0 • Unsold: 0</div>
+      <div class="pool-pills-row"><div class="pool-pill" id="poolCounter">Pending: 0</div><div class="pool-pill sold-pill" id="poolSold">Sold: 0</div><div class="pool-pill unsold-pill" id="poolUnsold">Unsold: 0</div><div class="pool-pill spent-pill" id="poolSpent">Spent: ₹0</div></div>
     </div>
 
     <!-- 3-ROW IPL TV UNDER THE HAMMER SPOTLIGHT (EVERYONE SEES THIS!) -->
@@ -1072,6 +1406,10 @@
         <div class="spot-no" id="spotNo">NO. —</div>
         <div class="spot-name-box">
           <div class="spot-name is-placeholder" id="spotName">Waiting for Auctioneer...</div>
+        </div>
+        <div class="spot-photo-box" id="spotPhotoBox" title="Player Photo">
+          <img id="spotPhotoImg" src="" alt="Player Photo">
+          <span class="spot-photo-fallback">🏏</span>
         </div>
       </div>
       <div class="spot-sub-row">
@@ -1094,9 +1432,10 @@
           <span class="timer-call" id="timerCall">READY • 15s TIMER</span>
         </div>
         <div class="timer-ctrls admin-only">
-          <button class="btn btn-sm btn-glass" id="timerPauseBtn" onclick="toggleTimerPause()">⏸ Pause</button>
+          <button class="btn btn-sm btn-toggle-start" id="timerToggleBtn" onclick="toggleAuctionTimer()">▶ Start</button>
           <button class="btn btn-sm btn-glass" onclick="resetAuctionTimer()">↺ 15s</button>
         </div>
+        <div class="timer-clock-right" id="timerClockRight">15s</div>
       </div>
       <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
     </div>
@@ -1182,6 +1521,8 @@
       
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="btn btn-sm btn-teal" onclick="openPasteModal()">📋 Paste All 35 Names</button>
+        <button class="btn btn-sm btn-photo-pick admin-only" onclick="triggerPlayerPhotoUpload()">📸 Photo</button>
+        <button class="btn btn-sm btn-photo-pick admin-only" onclick="openPhotoAdjustModal()">✂️ Crop / Adjust</button>
         <button class="btn btn-sm btn-outline" onclick="clearAuctionResultsOnly()">🔄 Reset Bids Only</button>
       </div>
     </div>
@@ -1213,6 +1554,16 @@
     <div class="audit-list" id="auditLogList">
       <div style="color:#64748b;text-align:center;padding:8px;">No audit events recorded yet.</div>
     </div>
+  </div>
+
+
+  <!-- PRINT-ONLY OFFICIAL SQUAD POSTERS (3 OR 4 TEAMS AUTOMATICALLY) -->
+  <div id="printPostersSection">
+    <div class="sec-hdr" style="margin:0 0 8px 0;">
+      <span>🖼️ OFFICIAL TEAM SQUAD POSTERS</span>
+      <span id="printPostersCount" style="font-size:11px;color:#fde68a;"></span>
+    </div>
+    <div class="print-posters-grid" id="printPostersGrid"></div>
   </div>
 
   <!-- PROFESSIONAL DEVELOPER FOOTER -->
@@ -1281,6 +1632,8 @@
       <div class="field"><label>Max Players / Team</label><input type="number" id="setMaxPlayers" min="1" max="35"></div>
       <div class="field"><label>Default Base Price (₹)</label><input type="number" id="setBasePrice" min="1" max="100"></div>
       <div class="field"><label>Total Player Slots</label><input type="number" id="setTotalPlayers" min="10" max="60"></div>
+      <div class="field"><label>Number of Teams</label><select id="setTeamCount"><option value="3">3 Teams (A, B, C)</option><option value="4">4 Teams (A, B, C, D)</option></select></div>
+      <div class="field"><label>Auctioneer Voice</label><select id="setVoiceSelect" onchange="onSettingsVoiceChange()"><option value="0">🎙️ Smooth Male (EN)</option><option value="1">🎙️ Deep Male (EN)</option><option value="2">🎙️ Hindi Male 1</option><option value="3">🎙️ Hindi Male 2</option><option value="4">🎙️ Hindi Female 1</option><option value="5">🎙️ Hindi Female 2</option><option value="6">🎙️ Clear Female (EN)</option></select></div>
     </div>
     <div style="border-top:1px solid #e2e8f0;padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
       <button class="btn btn-sm btn-danger" onclick="factoryReset()">🗑️ Full Reset All</button>
@@ -1301,12 +1654,43 @@
         <option value="A">Team A</option>
         <option value="B">Team B</option>
         <option value="C">Team C</option>
+        <option value="D">Team D</option>
       </select>
       <button class="btn btn-sm btn-teal" onclick="downloadPosterPNG()">⬇️ Download PNG</button>
     </div>
     <div class="poster-preview-wrap" id="posterPreview"></div>
     <div class="modal-foot">
       <button class="btn btn-outline" onclick="closeModal('posterModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="playerPhotoInput" accept="image/*" style="display:none;" onchange="onPlayerPhotoFileSelected(this)">
+
+<!-- PLAYER PHOTO ADJUST MODAL -->
+<div class="modal-bg no-print" id="photoAdjustModal">
+  <div class="modal" style="max-width:390px;">
+    <h3>✂️ Adjust Player Photo (Circle)</h3>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;background:#071130;padding:14px;border-radius:14px;border:1.5px solid rgba(245,197,66,0.5);">
+      <canvas id="photoAdjustCanvas" width="220" height="220" style="width:190px;height:190px;border-radius:50%;border:3px solid #f5c542;background:#0c193f;touch-action:none;"></canvas>
+      <div style="width:100%;display:flex;flex-direction:column;gap:7px;color:#e2e8f0;font-size:11.5px;font-weight:700;">
+        <label style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+          <span>Zoom</span>
+          <input type="range" id="photoZoomRange" min="1" max="2.5" step="0.05" value="1" oninput="redrawPhotoAdjustCanvas()" style="flex:1;">
+        </label>
+        <label style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+          <span>Left / Right</span>
+          <input type="range" id="photoPanXRange" min="-100" max="100" step="1" value="0" oninput="redrawPhotoAdjustCanvas()" style="flex:1;">
+        </label>
+        <label style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+          <span>Up / Down</span>
+          <input type="range" id="photoPanYRange" min="-100" max="100" step="1" value="0" oninput="redrawPhotoAdjustCanvas()" style="flex:1;">
+        </label>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('photoAdjustModal')">Cancel</button>
+      <button class="btn btn-teal" onclick="saveAdjustedPlayerPhoto()">✓ Save Photo</button>
     </div>
   </div>
 </div>
@@ -1339,9 +1723,9 @@
 const STORAGE_KEY = "cricket_mega_auction_live_p2p_v1";
 const URL_PARAMS = new URLSearchParams(window.location.search);
 const RAW_ROLE = (URL_PARAMS.get("role") || "admin").trim();
-const CURRENT_ROLE = ["A", "B", "C", "viewer", "admin"].includes(RAW_ROLE) ? RAW_ROLE : "admin";
+const CURRENT_ROLE = ["A", "B", "C", "D", "viewer", "admin"].includes(RAW_ROLE) ? RAW_ROLE : "admin";
 const IS_ADMIN = (CURRENT_ROLE === "admin");
-const IS_OWNER = ["A", "B", "C"].includes(CURRENT_ROLE);
+const IS_OWNER = ["A", "B", "C", "D"].includes(CURRENT_ROLE);
 const IS_VIEWER = (CURRENT_ROLE === "viewer");
 
 function makeEmptyLiveBid(playerId = null, basePrice = 5) {
@@ -1350,10 +1734,10 @@ function makeEmptyLiveBid(playerId = null, basePrice = 5) {
     basePrice,
     amount: 0,
     team: "",
-    skips: { A: false, B: false, C: false },
+    skips: { A: false, B: false, C: false, D: false },
     history: [],
-    timerEndAt: playerId ? (Date.now() + 15000) : 0,
-    timerPaused: false,
+    timerEndAt: 0,
+    timerPaused: true,
     timerRem: 15,
     updatedAt: Date.now()
   };
@@ -1365,8 +1749,8 @@ function makeDefaultState() {
     players.push({ id: i, name: "", base: 5, sold: null, team: "", status: "Pending" });
   }
   return {
-    settings: { purse: 200, maxPlayers: 10, defaultBase: 5, totalPlayers: 35 },
-    teams: { A: "Team A", B: "Team B", C: "Team C" },
+    settings: { purse: 200, maxPlayers: 10, defaultBase: 5, totalPlayers: 35, teamCount: 4 },
+    teams: { A: "Team A", B: "Team B", C: "Team C", D: "Team D" },
     mode: "random",
     currentPlayerId: null,
     players: players,
@@ -1378,10 +1762,15 @@ function makeDefaultState() {
   };
 }
 
+function getActiveTeamKeys() {
+  return Number(state.settings && state.settings.teamCount) === 3 ? ["A", "B", "C"] : ["A", "B", "C", "D"];
+}
+
 let state = loadState();
 let toastTimer = null;
 let flashTimer = null;
 let lastSeenFlashAt = 0;
+let initialRemoteSyncDone = false;
 
 function loadState() {
   if (!IS_ADMIN) return makeDefaultState();
@@ -1391,7 +1780,7 @@ function loadState() {
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.players) && parsed.settings && parsed.teams) {
         if (!parsed.liveBid) parsed.liveBid = makeEmptyLiveBid(parsed.currentPlayerId, parsed.settings.defaultBase);
-        if (!parsed.liveBid.skips) parsed.liveBid.skips = { A: false, B: false, C: false };
+        if (!parsed.liveBid.skips) parsed.liveBid.skips = { A: false, B: false, C: false, D: false };
         if (typeof parsed.masterMinimized !== "boolean") parsed.masterMinimized = true;
         if (!parsed.history) parsed.history = [];
         return parsed;
@@ -1419,7 +1808,7 @@ function applyRemoteState(remote) {
   if (!state.liveBid.skips) state.liveBid.skips = { A: false, B: false, C: false };
   if (Array.isArray(remote.auditLog)) state.auditLog = remote.auditLog;
   else if (remote.auditLog && typeof remote.auditLog === "object") state.auditLog = Object.values(remote.auditLog);
-  state.masterMinimized = !!remote.masterMinimized;
+  state.masterMinimized = true;
 
   const newBidKey = `${state.liveBid.playerId}_${state.liveBid.amount}_${state.liveBid.team}`;
   if (state.liveBid.amount > 0 && newBidKey !== lastKnownBidKey) {
@@ -1427,13 +1816,17 @@ function applyRemoteState(remote) {
     lastTickSecondPlayed = -1;
     playBidChime();
   }
-  if (remote.lastFlash && remote.lastFlash.at && remote.lastFlash.at > lastSeenFlashAt) {
-    lastSeenFlashAt = remote.lastFlash.at;
-    showIplFlash(remote.lastFlash.stamp, remote.lastFlash.main, remote.lastFlash.sub, remote.lastFlash.team || "");
-    if (String(remote.lastFlash.stamp || "").includes("SOLD!")) playSoldHammerCelebration();
-    else playUnsoldSound();
+  if (remote.lastFlash && remote.lastFlash.at) {
+    if (!initialRemoteSyncDone) {
+      lastSeenFlashAt = Math.max(lastSeenFlashAt, Number(remote.lastFlash.at) || 0);
+    } else if (Number(remote.lastFlash.at) > lastSeenFlashAt) {
+      lastSeenFlashAt = Number(remote.lastFlash.at);
+      showIplFlash(remote.lastFlash.stamp, remote.lastFlash.main, remote.lastFlash.sub, remote.lastFlash.team || "");
+      if (String(remote.lastFlash.stamp || "").includes("SOLD!")) playSoldHammerCelebration();
+      else playUnsoldSound();
+    }
   }
-
+  initialRemoteSyncDone = true;
   if (IS_ADMIN) saveState();
   renderAll();
   isApplyingRemote = false;
@@ -1480,12 +1873,12 @@ function showToast(msg, allowUndo = false) {
 
 function showIplFlash(stamp, mainText, subText, teamKey = "") {
   const el = document.getElementById("iplFlash");
-  el.classList.remove("flash-team-A", "flash-team-B", "flash-team-C", "flash-unsold");
-  if (["A", "B", "C"].includes(teamKey)) {
+  el.classList.remove("flash-team-A", "flash-team-B", "flash-team-C", "flash-team-D", "flash-unsold");
+  if (["A", "B", "C", "D"].includes(teamKey)) {
     el.classList.add("flash-team-" + teamKey);
     const spot = document.querySelector(".ipl-spotlight");
     if (spot) {
-      spot.classList.remove("pulse-A", "pulse-B", "pulse-C");
+      spot.classList.remove("pulse-A", "pulse-B", "pulse-C", "pulse-D");
       void spot.offsetWidth;
       spot.classList.add("pulse-" + teamKey);
       setTimeout(() => spot.classList.remove("pulse-" + teamKey), 1200);
@@ -1548,11 +1941,13 @@ function toggleSound() {
    SMOOTH MULTI-VOICE AUCTIONEER ENGINE (5 SELECTABLE VOICES)
    ============================================================================ */
 const VOICE_PRESETS = [
-  { id: "0", label: "🎙️ Smooth Male",     gender: "male",   pitch: 0.95, rate: 0.94, langPref: ["en-IN", "en-GB", "en-US"] },
-  { id: "1", label: "🎙️ Deep Auctioneer", gender: "male",   pitch: 0.86, rate: 0.91, langPref: ["en-GB", "en-US", "en-IN"] },
-  { id: "2", label: "🎙️ Crisp Studio",    gender: "male",   pitch: 1.02, rate: 0.98, langPref: ["en-US", "en-GB", "en-IN"] },
-  { id: "3", label: "🎙️ Energetic Host",  gender: "male",   pitch: 1.06, rate: 1.04, langPref: ["en-IN", "en-US", "en-GB"] },
-  { id: "4", label: "🎙️ Clear Female",    gender: "female", pitch: 1.02, rate: 0.95, langPref: ["en-IN", "en-GB", "en-US"] }
+  { id: "0", label: "🎙️ Smooth Male (EN)",     gender: "male",   pitch: 0.95, rate: 0.94, langPref: ["en-IN", "en-GB", "en-US"] },
+  { id: "1", label: "🎙️ Deep Auctioneer (EN)", gender: "male",   pitch: 0.86, rate: 0.91, langPref: ["en-GB", "en-US", "en-IN"] },
+  { id: "2", label: "🎙️ Hindi Male 1",         gender: "male",   pitch: 0.94, rate: 0.95, langPref: ["hi-IN"] },
+  { id: "3", label: "🎙️ Hindi Male 2 (Deep)",  gender: "male",   pitch: 0.84, rate: 0.90, langPref: ["hi-IN"] },
+  { id: "4", label: "🎙️ Hindi Female 1",       gender: "female", pitch: 1.05, rate: 0.96, langPref: ["hi-IN"] },
+  { id: "5", label: "🎙️ Hindi Female 2",       gender: "female", pitch: 1.14, rate: 1.00, langPref: ["hi-IN"] },
+  { id: "6", label: "🎙️ Clear Female (EN)",    gender: "female", pitch: 1.02, rate: 0.95, langPref: ["en-IN", "en-GB", "en-US"] }
 ];
 
 let selectedVoicePreset = "0";
@@ -1567,45 +1962,53 @@ function buildVoiceMap() {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   const all = window.speechSynthesis.getVoices() || [];
   if (!all.length) return;
+  const hi = all.filter(v => /^hi[-_]/i.test(v.lang || ""));
   const en = all.filter(v => /^en[-_]/i.test(v.lang || ""));
-  const pool = en.length ? en : all;
+  const pool = all;
 
   const maleHints = [
-    "rishi", "prabhat", "google uk english male", "daniel", "david",
+    "rishi", "prabhat", "hemant", "madhur", "google uk english male", "daniel", "david",
     "mark", "george", "guy", "ryan", "alex", "aaron", "arthur", "oliver", "james", "matthew", "male"
   ];
   const femaleHints = [
-    "veena", "lekha", "neerja", "samantha", "karen", "victoria", "google uk english female",
-    "zira", "hazel", "susan", "fiona", "moira", "tessa", "ava", "aria", "jenny", "female"
+    "veena", "lekha", "neerja", "kalpana", "aditi", "swara", "samantha", "karen", "victoria",
+    "google uk english female", "zira", "hazel", "susan", "fiona", "moira", "tessa", "ava", "aria", "jenny", "female"
   ];
 
-  const males = pool.filter(v => {
-    const nm = (v.name || "").toLowerCase();
-    return maleHints.some(h => nm.includes(h)) || !femaleHints.some(h => nm.includes(h));
-  });
-  const females = pool.filter(v => {
-    const nm = (v.name || "").toLowerCase();
-    return femaleHints.some(h => nm.includes(h));
-  });
+  function pickFrom(list, wantGender, fallbackIdx) {
+    const src = list.length ? list : (en.length ? en : pool);
+    const byGender = src.filter(v => {
+      const nm = (v.name || "").toLowerCase();
+      if (wantGender === "female") return femaleHints.some(h => nm.includes(h));
+      return maleHints.some(h => nm.includes(h)) || !femaleHints.some(h => nm.includes(h));
+    });
+    const candidates = byGender.length ? byGender : src;
+    return candidates[fallbackIdx % candidates.length] || src[0] || pool[0];
+  }
 
-  const maleList = males.length ? males : pool;
-  const femaleList = females.length ? females : pool;
-
-  VOICE_PRESETS.forEach((preset, idx) => {
-    const list = preset.gender === "female" ? femaleList : maleList;
-    let chosen = null;
-    for (const lp of preset.langPref) {
-      const match = list.find(v => (v.lang || "").toLowerCase().startsWith(lp.toLowerCase()));
-      if (match && !Object.values(resolvedVoicesMap).includes(match)) { chosen = match; break; }
-    }
-    if (!chosen) chosen = list[idx % list.length] || pool[0];
-    resolvedVoicesMap[preset.id] = chosen;
-  });
+  resolvedVoicesMap["0"] = pickFrom(en, "male", 0);
+  resolvedVoicesMap["1"] = pickFrom(en, "male", 1);
+  resolvedVoicesMap["2"] = pickFrom(hi, "male", 0);
+  resolvedVoicesMap["3"] = pickFrom(hi, "male", 1);
+  resolvedVoicesMap["4"] = pickFrom(hi, "female", 0);
+  resolvedVoicesMap["5"] = pickFrom(hi, "female", 1);
+  resolvedVoicesMap["6"] = pickFrom(en, "female", 0);
 }
 
 function updateVoiceSelectUI() {
   const sel = document.getElementById("voiceSelect");
   if (sel) sel.value = selectedVoicePreset;
+  const sSel = document.getElementById("setVoiceSelect");
+  if (sSel) sSel.value = selectedVoicePreset;
+}
+function onSettingsVoiceChange() {
+  const sSel = document.getElementById("setVoiceSelect");
+  if (!sSel) return;
+  selectedVoicePreset = sSel.value;
+  try { localStorage.setItem("cma_voice_preset", selectedVoicePreset); } catch (e) {}
+  updateVoiceSelectUI();
+  if (soundEnabled) speakAuctioneer("Player Sold!");
+  showToast("🎙️ Voice updated!", false);
 }
 
 function onVoicePresetChange() {
@@ -1751,33 +2154,58 @@ let lastKnownBidKey = "";
 let lastTimerEndAt = 0;
 let lastAnnouncedPhase = "";
 
-function resetAuctionTimer() {
-  if (!IS_ADMIN || !state.currentPlayerId) return;
-  state.liveBid.timerEndAt = Date.now() + 15000;
-  state.liveBid.timerPaused = false;
-  state.liveBid.timerRem = 15;
-  state.liveBid.updatedAt = Date.now();
-  lastTickSecondPlayed = -1;
-  syncNow();
-  updateTimerUI();
-  showToast("⏱️ 15s Timer Reset!", false);
+function toggleAuctionTimer() {
+  if (auctionRunning) {
+    stopAuctionTimer();
+  } else {
+    startAuctionTimer();
+  }
 }
 
-function toggleTimerPause() {
+function startAuctionTimer() {
+  if (!IS_ADMIN || !state.currentPlayerId) {
+    showToast("⚠️ Pehle Current Player select karein!", false);
+    return;
+  }
+  auctionRunning = true;
+  const lb = state.liveBid;
+  const rem = (lb.timerPaused && Number(lb.timerRem) > 0 && Number(lb.timerRem) < 15) ? Number(lb.timerRem) : 15;
+  lb.timerEndAt = Date.now() + rem * 1000;
+  lb.timerPaused = false;
+  lb.timerRem = rem;
+  lb.updatedAt = Date.now();
+  lastTickSecondPlayed = -1;
+  lastAnnouncedPhase = "";
+  syncNow();
+  updateTimerUI();
+  showToast("▶ Auction Timer Started!", false);
+}
+
+function stopAuctionTimer() {
+  auctionRunning = false;
   if (!IS_ADMIN || !state.currentPlayerId) return;
   const lb = state.liveBid;
-  if (lb.timerPaused) {
-    const rem = Math.max(1, Number(lb.timerRem) || 15);
-    lb.timerEndAt = Date.now() + rem * 1000;
-    lb.timerPaused = false;
-  } else {
-    const remMs = Math.max(0, (Number(lb.timerEndAt) || 0) - Date.now());
-    lb.timerRem = Math.ceil(remMs / 1000);
-    lb.timerPaused = true;
-  }
+  const remMs = Math.max(0, (Number(lb.timerEndAt) || 0) - Date.now());
+  lb.timerRem = Math.ceil(remMs / 1000);
+  lb.timerPaused = true;
   lb.updatedAt = Date.now();
   syncNow();
   updateTimerUI();
+  showToast("⏹ Auction Timer Stopped!", false);
+}
+
+function resetAuctionTimer() {
+  auctionRunning = false;
+  if (!IS_ADMIN || !state.currentPlayerId) return;
+  state.liveBid.timerEndAt = Date.now() + 15000;
+  state.liveBid.timerPaused = true;
+  state.liveBid.timerRem = 15;
+  state.liveBid.updatedAt = Date.now();
+  lastTickSecondPlayed = -1;
+  lastAnnouncedPhase = "";
+  syncNow();
+  updateTimerUI();
+  showToast("↺ 15s Timer Reset (Tap Start to begin)", false);
 }
 
 function updateTimerUI() {
@@ -1785,7 +2213,8 @@ function updateTimerUI() {
   const clk = document.getElementById("timerClock");
   const call = document.getElementById("timerCall");
   const fill = document.getElementById("timerFill");
-  const pBtn = document.getElementById("timerPauseBtn");
+  const clkR = document.getElementById("timerClockRight");
+  const tBtn = document.getElementById("timerToggleBtn");
   if (!wrap || !clk || !call || !fill) return;
 
   const p = state.players.find(x => x.id === state.currentPlayerId);
@@ -1795,9 +2224,10 @@ function updateTimerUI() {
 
   if (!p || !p.name || !p.name.trim() || p.status === "Sold") {
     clk.textContent = "15s";
+    if (clkR) clkR.textContent = "15s";
     call.textContent = "WAITING FOR PLAYER";
     fill.style.width = "100%";
-    if (pBtn) pBtn.textContent = "⏸ Pause";
+    if (tBtn) { tBtn.disabled = true; tBtn.textContent = "▶ Start"; tBtn.className = "btn btn-sm btn-toggle-start"; }
     return;
   }
 
@@ -1805,13 +2235,14 @@ function updateTimerUI() {
   if (lb.timerPaused) {
     remSec = Math.max(0, Math.min(15, Number(lb.timerRem) || 0));
     clk.textContent = remSec + "s";
-    call.textContent = "⏸ TIMER PAUSED";
+    if (clkR) clkR.textContent = remSec + "s";
+    call.textContent = "⏹ STOPPED";
     fill.style.width = ((remSec / 15) * 100) + "%";
-    if (pBtn) pBtn.textContent = "▶ Resume";
+    if (tBtn) { tBtn.disabled = false; tBtn.textContent = "▶ Start"; tBtn.className = "btn btn-sm btn-toggle-start"; }
     return;
   }
 
-  if (pBtn) pBtn.textContent = "⏸ Pause";
+  if (tBtn) { tBtn.disabled = false; tBtn.textContent = "⏹ Stop"; tBtn.className = "btn btn-sm btn-toggle-stop"; }
   const endAt = Number(lb.timerEndAt) || 0;
   if (!endAt) {
     clk.textContent = "15s";
@@ -1829,6 +2260,7 @@ function updateTimerUI() {
   const remMs = Math.max(0, endAt - Date.now());
   remSec = Math.ceil(remMs / 1000);
   clk.textContent = remSec + "s";
+  if (clkR) clkR.textContent = remSec + "s";
   fill.style.width = Math.min(100, (remMs / 15000) * 100) + "%";
 
   if (remSec === 0) {
@@ -2046,15 +2478,16 @@ function populateStaticDropdowns() {
 function renderSoldToDropdown() {
   const teamEl = document.getElementById("soldToSelect");
   const curTeam = teamEl.value;
-  const opts = ['<option value="">-- Select Team --</option>'];
-  ["A", "B", "C"].forEach(k => {
+  const opts = ['<option value="">-- SELECT TEAM --</option>'];
+  getActiveTeamKeys().forEach(k => {
     const st = getTeamStats(k);
     const full = st.remSlots <= 0;
-    opts.push(`<option value="${k}" ${full ? "disabled" : ""}>${esc(state.teams[k])}${full ? " (FULL)" : ""}</option>`);
+    const tLabel = String(state.teams[k] || ("Team " + k)).toUpperCase();
+    opts.push(`<option value="${k}" ${full ? "disabled" : ""}>${esc(tLabel)}${full ? " (FULL)" : ""}</option>`);
   });
-  opts.push('<option value="Unsold">Unsold</option>');
+  opts.push('<option value="Unsold">UNSOLD</option>');
   teamEl.innerHTML = opts.join("");
-  if (curTeam && ["A", "B", "C"].includes(curTeam) && getTeamStats(curTeam).remSlots <= 0) {
+  if (curTeam && ["A", "B", "C", "D"].includes(curTeam) && getTeamStats(curTeam).remSlots <= 0) {
     teamEl.value = "";
   } else {
     teamEl.value = curTeam;
@@ -2102,7 +2535,7 @@ function onAdminBidEdit() {
   state.liveBid.basePrice = baseVal;
   const prevAmt = Number(state.liveBid.amount) || 0;
   const prevTm = state.liveBid.team || "";
-  const cleanTeam = ["A", "B", "C"].includes(teamVal) ? teamVal : "";
+  const cleanTeam = ["A", "B", "C", "D"].includes(teamVal) ? teamVal : "";
   if (cleanTeam) {
     const st = getTeamStats(cleanTeam);
     const p = state.players.find(x => x.id === state.currentPlayerId);
@@ -2130,6 +2563,7 @@ function onAdminBidEdit() {
       lastEntry.team = cleanTeam;
       lastEntry.at = Date.now();
     } else {
+      trackMaxBidTimestamp(state.currentPlayerId, cleanTeam, soldVal);
       state.liveBid.history.push({ type: "bid", team: cleanTeam, amount: soldVal, at: Date.now() });
       if (state.liveBid.history.length > 25) state.liveBid.history.shift();
     }
@@ -2147,7 +2581,7 @@ function onAdminBidEdit() {
 
 
 function adminSelectTeamChip(teamKey) {
-  if (!IS_ADMIN || !["A", "B", "C"].includes(teamKey)) return;
+  if (!IS_ADMIN || !["A", "B", "C", "D"].includes(teamKey)) return;
   if (!state.currentPlayerId) {
     showToast("⚠️ Pehle Current Player select karein!");
     return;
@@ -2176,7 +2610,7 @@ function bumpPrice(delta) {
   const curVal = Number(document.getElementById("soldPriceSelect").value) || 0;
   const nextVal = !curVal ? (delta === 1 ? baseVal : Math.min(170, baseVal + delta)) : Math.min(170, curVal + delta);
   const teamChoice = document.getElementById("soldToSelect").value || (state.liveBid ? state.liveBid.team : "");
-  if (["A", "B", "C"].includes(teamChoice)) {
+  if (["A", "B", "C", "D"].includes(teamChoice)) {
     const st = getTeamStats(teamChoice);
     const p = state.players.find(x => x.id === state.currentPlayerId);
     const sameTeam = (p && p.status === "Sold" && p.team === teamChoice);
@@ -2218,7 +2652,7 @@ function confirmAction(btnType) {
     return;
   }
 
-  if (!teamChoice || !["A", "B", "C"].includes(teamChoice)) {
+  if (!teamChoice || !["A", "B", "C", "D"].includes(teamChoice)) {
     showToast("⚠️ Sold To mein Team A, B ya C select karein!");
     return;
   }
@@ -2258,6 +2692,16 @@ function afterConfirmAutoRefresh(toastMessage, confirmedId, wasUnsoldRebid) {
     state.currentPlayerId = pickNextSerialPlayer(confirmedId, wasUnsoldRebid);
   }
   resetLiveBidForCurrent();
+  if (auctionRunning && state.currentPlayerId) {
+    state.liveBid.timerEndAt = Date.now() + 15000;
+    state.liveBid.timerPaused = false;
+    state.liveBid.timerRem = 15;
+    state.liveBid.updatedAt = Date.now();
+    lastTickSecondPlayed = -1;
+    lastAnnouncedPhase = "";
+  } else if (!state.currentPlayerId) {
+    auctionRunning = false;
+  }
   syncNow();
   renderAll();
   showToast(toastMessage, true);
@@ -2338,7 +2782,11 @@ function applyRoleVisibility() {
 
 function renderDashboard() {
   const grid = document.getElementById("dashboardGrid");
-  grid.innerHTML = ["A", "B", "C"].map(k => {
+  const activeKeys = getActiveTeamKeys();
+  grid.style.setProperty("--team-cols", activeKeys.length);
+  grid.classList.toggle("cols-3", activeKeys.length === 3);
+  grid.classList.toggle("cols-4", activeKeys.length === 4);
+  grid.innerHTML = activeKeys.map(k => {
     const st = getTeamStats(k);
     const pct = Math.min(100, Math.max(0, (st.spent / Math.max(1, state.settings.purse)) * 100));
     const overPurse = st.remPurse < 0;
@@ -2378,7 +2826,7 @@ function renderSpotlightAndLiveStrip() {
   const lb = state.liveBid || makeEmptyLiveBid(state.currentPlayerId, state.settings.defaultBase);
   const baseVal = Number(lb.basePrice || (p ? p.base : state.settings.defaultBase) || state.settings.defaultBase);
   const bidAmt = Number(lb.amount) || 0;
-  const leadTeam = ["A", "B", "C"].includes(lb.team) ? lb.team : "";
+  const leadTeam = ["A", "B", "C", "D"].includes(lb.team) ? lb.team : "";
 
   const spotNo = document.getElementById("spotNo");
   const spotName = document.getElementById("spotName");
@@ -2389,6 +2837,17 @@ function renderSpotlightAndLiveStrip() {
 
   spotBaseTag.textContent = `Base Price: ₹${baseVal}`;
 
+  const photoBox = document.getElementById("spotPhotoBox");
+  const photoImg = document.getElementById("spotPhotoImg");
+  if (photoBox && photoImg) {
+    if (p && p.photo) {
+      photoImg.src = p.photo;
+      photoBox.classList.add("has-photo");
+    } else {
+      photoImg.removeAttribute("src");
+      photoBox.classList.remove("has-photo");
+    }
+  }
   if (!p || !p.name.trim()) {
     const namedCnt = getNamedPlayers().length;
     spotNo.textContent = "NO. —";
@@ -2422,8 +2881,13 @@ function renderSpotlightAndLiveStrip() {
   }
 
   // Render Live 3-Team Bid & Skip Strip (Admin can tap any team chip to select!)
-  const skips = lb.skips || { A: false, B: false, C: false };
-  document.getElementById("liveTeamsStrip").innerHTML = ["A", "B", "C"].map(k => {
+  const skips = lb.skips || { A: false, B: false, C: false, D: false };
+  const stripEl = document.getElementById("liveTeamsStrip");
+  const activeStripKeys = getActiveTeamKeys();
+  stripEl.style.setProperty("--team-cols", activeStripKeys.length);
+  stripEl.classList.toggle("cols-3", activeStripKeys.length === 3);
+  stripEl.classList.toggle("cols-4", activeStripKeys.length === 4);
+  stripEl.innerHTML = activeStripKeys.map(k => {
     const st = getTeamStats(k);
     const isLead = (leadTeam === k && bidAmt > 0);
     const isSelectedNoBid = (leadTeam === k && bidAmt === 0);
@@ -2544,7 +3008,11 @@ function renderStage() {
     const pending = named.filter(p => p.status === "Pending");
     const unsold = named.filter(p => p.status === "Unsold");
     const sold = named.filter(p => p.status === "Sold");
-    document.getElementById("poolCounter").textContent = `Pending: ${pending.length} • Unsold: ${unsold.length}`;
+    const spentAll = sold.reduce((s, x) => s + (Number(x.sold) || 0), 0);
+    document.getElementById("poolCounter").textContent = `Pending: ${pending.length}`;
+    const pSold = document.getElementById("poolSold"); if (pSold) pSold.textContent = `Sold: ${sold.length}`;
+    const pUnsold = document.getElementById("poolUnsold"); if (pUnsold) pUnsold.textContent = `Unsold: ${unsold.length}`;
+    const pSpent = document.getElementById("poolSpent"); if (pSpent) pSpent.textContent = `Spent: ₹${spentAll}`;
 
     if (state.mode === "random" || state.mode === "random_unsold") {
       const elig = getEligibleForMode(state.mode);
@@ -2579,6 +3047,8 @@ function renderStage() {
         sel.appendChild(og);
       });
     }
+    const curObj = state.players.find(x => x.id === state.currentPlayerId);
+    if (curObj && curObj.status === "Sold" && state.mode !== "manual") { state.currentPlayerId = pending.length ? pending[0].id : null; }
     sel.value = state.currentPlayerId ? String(state.currentPlayerId) : "";
 
     // Sync Admin dropdowns with liveBid!
@@ -2592,7 +3062,7 @@ function renderStage() {
 
 function renderSquads() {
   const wrap = document.getElementById("squadsContainer");
-  wrap.innerHTML = ["A", "B", "C"].map(k => {
+  wrap.innerHTML = getActiveTeamKeys().map(k => {
     const st = getTeamStats(k);
     let rowsHtml = "";
     for (let i = 0; i < state.settings.maxPlayers; i++) {
@@ -2685,7 +3155,7 @@ function renderMasterList() {
         <td class="num m-meta-cell" style="font-weight:900;">${p.sold ? "₹" + p.sold : ""}</td>
         <td class="num m-meta-cell">${teamBadge}</td>
         <td class="num m-meta-cell">${stBadge}</td>
-        ${IS_ADMIN ? `<td class="num m-edit no-print">${hasName ? `<button class="row-action-btn" onclick="editPlayerFromList(${p.id})">✎</button>` : ""}</td>` : ""}
+        ${IS_ADMIN ? `<td class="num m-edit no-print">${hasName ? `<button class="row-action-btn admin-only" onclick="triggerPlayerPhotoUpload(${p.id})" title="Upload Photo">📸</button> <button class="row-action-btn admin-only" onclick="openPhotoAdjustModal(${p.id})" title="Crop / Adjust Photo">✂️</button> <button class="row-action-btn" onclick="editPlayerFromList(${p.id})">✎</button>` : ""}</td>` : ""}
         <td class="m-mobile-meta no-print">${buildMasterMobileMetaHtml(p)}</td>
       </tr>`;
   }).join("");
@@ -2693,7 +3163,7 @@ function renderMasterList() {
 
 function renderAlerts() {
   const warnings = [];
-  ["A", "B", "C"].forEach(k => {
+  getActiveTeamKeys().forEach(k => {
     const st = getTeamStats(k);
     if (st.remPurse < 0) warnings.push(`${state.teams[k]} Over ₹${state.settings.purse} Purse`);
     if (st.remSlots < 0) warnings.push(`${state.teams[k]} > ${state.settings.maxPlayers} Players`);
@@ -2734,6 +3204,7 @@ function renderShareLinks() {
     { key: "A", title: `${state.teams.A} Owner Link`, desc: "Can Bid & Skip only for " + state.teams.A },
     { key: "B", title: `${state.teams.B} Owner Link`, desc: "Can Bid & Skip only for " + state.teams.B },
     { key: "C", title: `${state.teams.C} Owner Link`, desc: "Can Bid & Skip only for " + state.teams.C },
+    ...(getActiveTeamKeys().includes("D") ? [{ key: "D", title: `${state.teams.D} Owner Link`, desc: "Can Bid & Skip only for " + state.teams.D }] : []),
     { key: "viewer", title: "👁️ Live Viewer Link", desc: "Read-only live scoreboard for audience" },
   ];
   list.innerHTML = roles.map(r => {
@@ -2765,6 +3236,11 @@ function copyText(url, label) {
 }
 
 function renderAll() {
+  const curP = state.players.find(x => x.id === state.currentPlayerId);
+  if (curP && curP.status === "Sold" && state.mode !== "manual") {
+    const nxt = getEligibleForMode(state.mode === "random_unsold" ? "random_unsold" : "random")[0];
+    state.currentPlayerId = nxt ? nxt.id : null;
+  }
   populateStaticDropdowns();
   renderDashboard();
   renderStage();
@@ -2775,6 +3251,7 @@ function renderAll() {
   renderAlerts();
   updateHeaderCounts();
   renderAuditLog();
+  renderPrintPosters();
   if (IS_ADMIN) { renderShareLinks(); }
 }
 
@@ -2814,6 +3291,8 @@ function openSettings() {
   document.getElementById("setMaxPlayers").value = state.settings.maxPlayers;
   document.getElementById("setBasePrice").value = state.settings.defaultBase;
   document.getElementById("setTotalPlayers").value = state.settings.totalPlayers;
+  const tcEl = document.getElementById("setTeamCount");
+  if (tcEl) tcEl.value = String(Number(state.settings.teamCount) === 3 ? 3 : 4);
   document.getElementById("settingsModal").classList.add("open");
 }
 function saveSettings() {
@@ -2821,7 +3300,8 @@ function saveSettings() {
   const maxP = Math.max(1, Number(document.getElementById("setMaxPlayers").value) || 10);
   const baseP = Math.max(1, Number(document.getElementById("setBasePrice").value) || 5);
   const totP = Math.min(60, Math.max(10, Number(document.getElementById("setTotalPlayers").value) || 35));
-  state.settings = { purse, maxPlayers: maxP, defaultBase: baseP, totalPlayers: totP };
+  const tcVal = Number((document.getElementById("setTeamCount") || {}).value) === 3 ? 3 : 4;
+  state.settings = { purse, maxPlayers: maxP, defaultBase: baseP, totalPlayers: totP, teamCount: tcVal };
   while (state.players.length < totP) state.players.push({ id: state.players.length + 1, name: "", base: baseP, sold: null, team: "", status: "Pending" });
   if (state.players.length > totP) state.players = state.players.slice(0, totP);
   state.players.forEach(p => { if (p.status === "Pending") p.base = baseP; });
@@ -2843,6 +3323,8 @@ function clearAuctionResultsOnly() {
 function factoryReset() {
   if (!confirm("⚠️ Poora data delete ho jaayega. Sure?")) return;
   state = makeDefaultState();
+  lastSeenFlashAt = 0;
+  initialRemoteSyncDone = false;
   syncNow();
   closeModal("settingsModal");
   renderAll();
@@ -2854,12 +3336,12 @@ function exportCSV() {
   const rows = [];
   rows.push(["CRICKET MEGA AUCTION SUMMARY — © Zeeshad"]);
   rows.push(["Team", "Players Bought", "Total Spent (Rs)", "Remaining Purse (Rs)", "Slots Remaining", "Max Bid Allowed (Rs)"]);
-  ["A", "B", "C"].forEach(k => {
+  ["A", "B", "C", "D"].forEach(k => {
     const st = getTeamStats(k);
     rows.push([state.teams[k], st.bought, st.spent, st.remPurse, st.remSlots, st.maxBid]);
   });
   rows.push([]);
-  ["A", "B", "C"].forEach(k => {
+  ["A", "B", "C", "D"].forEach(k => {
     const st = getTeamStats(k);
     rows.push([state.teams[k].toUpperCase() + " SQUAD"]);
     rows.push(["Squad No.", "Player Name", "Base Price (Rs)", "Sold Price (Rs)"]);
@@ -2962,7 +3444,7 @@ function handleIncomingFromOwner(conn, msg) {
   if (msg.type === "BID") {
     const teamKey = msg.team;
     const amount = Number(msg.amount);
-    if (!["A", "B", "C"].includes(teamKey)) return;
+    if (!["A", "B", "C", "D"].includes(teamKey)) return;
     const p = state.players.find(x => x.id === state.currentPlayerId);
     if (!p || !p.name.trim() || p.status === "Sold") {
       conn.send({ type: "REJECT", reason: "No active player for bidding." });
@@ -2995,13 +3477,14 @@ function handleIncomingFromOwner(conn, msg) {
     }
 
     const hist = Array.isArray(lb.history) ? lb.history.slice(-24) : [];
+    trackMaxBidTimestamp(p.id, teamKey, amount);
     hist.push({ type: "bid", team: teamKey, amount: amount, at: Date.now() });
     state.liveBid = {
       playerId: p.id,
       basePrice: basePrice,
       amount: amount,
       team: teamKey,
-      skips: lb.skips || { A: false, B: false, C: false },
+      skips: lb.skips || { A: false, B: false, C: false, D: false },
       history: hist,
       timerEndAt: Date.now() + 15000,
       timerPaused: false,
@@ -3019,7 +3502,7 @@ function handleIncomingFromOwner(conn, msg) {
     showToast(`🔔 ${state.teams[teamKey]} bid ₹${amount} for ${p.name}!`, false);
   } else if (msg.type === "SKIP") {
     const teamKey = msg.team;
-    if (!["A", "B", "C"].includes(teamKey)) return;
+    if (!["A", "B", "C", "D"].includes(teamKey)) return;
     if (!state.currentPlayerId) return;
     if (state.liveBid.team === teamKey) {
       conn.send({ type: "REJECT", reason: "Cannot skip while you hold the highest bid." });
@@ -3160,7 +3643,7 @@ function disconnectLive(silent = false) {
 }
 
 function sendOwnerBid(amount) {
-  if (!["A", "B", "C"].includes(CURRENT_ROLE)) return;
+  if (!["A", "B", "C", "D"].includes(CURRENT_ROLE)) return;
   if (!liveConnected || !clientConn || !clientConn.open) {
     showToast("⚠️ Admin host se connection nahi hai. Reconnecting...");
     return;
@@ -3169,7 +3652,7 @@ function sendOwnerBid(amount) {
 }
 
 function sendOwnerSkip() {
-  if (!["A", "B", "C"].includes(CURRENT_ROLE)) return;
+  if (!["A", "B", "C", "D"].includes(CURRENT_ROLE)) return;
   if (!liveConnected || !clientConn || !clientConn.open) {
     showToast("⚠️ Admin host se connection nahi hai.");
     return;
@@ -3223,16 +3706,16 @@ function toggleMasterPool() {
 }
 
 
-const squadMinimized = { A: true, B: true, C: true };
+const squadMinimized = { A: true, B: true, C: true, D: true };
 try {
   const sm = JSON.parse(localStorage.getItem("cma_squad_minimized") || "null");
   if (sm && typeof sm === "object") {
-    ["A", "B", "C"].forEach(k => { if (typeof sm[k] === "boolean") squadMinimized[k] = sm[k]; });
+    ["A", "B", "C", "D"].forEach(k => { if (typeof sm[k] === "boolean") squadMinimized[k] = sm[k]; });
   }
 } catch (e) {}
 
 function toggleSquadCard(k) {
-  if (!["A", "B", "C"].includes(k)) return;
+  if (!["A", "B", "C", "D"].includes(k)) return;
   squadMinimized[k] = !squadMinimized[k];
   try { localStorage.setItem("cma_squad_minimized", JSON.stringify(squadMinimized)); } catch (e) {}
   renderSquads();
@@ -3275,7 +3758,8 @@ function renderAuditLog() {
     box.innerHTML = '<div style="color:#64748b;text-align:center;padding:8px;">No audit events recorded yet.</div>';
     return;
   }
-  box.innerHTML = logs.map(ev => {
+  const orderedLogs = logs.slice().reverse();
+  box.innerHTML = orderedLogs.map(ev => {
     const t = new Date(ev.at || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     const tagCls = ev.type === "sold" ? "sold" : (ev.type === "unsold" ? "unsold" : (ev.type === "undo" ? "undo" : "bid"));
     return `
@@ -3293,20 +3777,21 @@ function openPosterModal() {
     sel.options[0].textContent = state.teams.A || "Team A";
     sel.options[1].textContent = state.teams.B || "Team B";
     sel.options[2].textContent = state.teams.C || "Team C";
+    if (sel.options[3]) { sel.options[3].textContent = state.teams.D || "Team D"; sel.options[3].style.display = getActiveTeamKeys().includes("D") ? "" : "none"; if (!getActiveTeamKeys().includes("D") && sel.value === "D") sel.value = "A"; }
   }
   renderPosterPreview();
   document.getElementById("posterModal").classList.add("open");
 }
 
-function renderPosterPreview() {
-  const k = (document.getElementById("posterTeamSelect") || {}).value || "A";
+
+function buildTeamPosterInnerHtml(k) {
   const st = getTeamStats(k);
   const tName = state.teams[k] || ("Team " + k);
   const items = st.squad.length
-    ? st.squad.map((p, i) => `<li><span>${i + 1}. ${esc(formatProName(p.name))}</span><span style="color:#fde07a;">₹${p.sold}</span></li>`).join("")
+    ? st.squad.map((p, i) => `<li><span class="poster-p-left"><span>${i + 1}. ${esc(formatProName(p.name))}</span></span><span class="poster-p-right"><span class="poster-p-amt">₹${p.sold}</span>${p.photo ? `<img class="poster-p-avatar" src="${p.photo}" alt="">` : `<span class="poster-p-avatar-fb">🏏</span>`}</span></li>`).join("")
     : `<li style="justify-content:center;color:#94a3b8;">No players drafted yet</li>`;
-  document.getElementById("posterPreview").innerHTML = `
-    <span class="poster-team-badge">OFFICIAL SQUAD ROSTER</span>
+  return `
+    <span class="poster-team-badge">OFFICIAL SQUAD POSTER</span>
     <h4 class="poster-title">${esc(tName)}</h4>
     <div class="poster-meta">${st.bought}/${state.settings.maxPlayers} Players • Spent: ₹${st.spent} • Purse Left: ₹${st.remPurse}</div>
     <ul class="poster-squad-list">${items}</ul>
@@ -3314,69 +3799,301 @@ function renderPosterPreview() {
   `;
 }
 
+function renderPrintPosters() {
+  const grid = document.getElementById("printPostersGrid");
+  const countEl = document.getElementById("printPostersCount");
+  if (!grid) return;
+  const activeKeys = getActiveTeamKeys();
+  if (countEl) countEl.textContent = `${activeKeys.length} Teams`;
+  grid.innerHTML = activeKeys.map(k => `<div class="poster-preview-wrap">${buildTeamPosterInnerHtml(k)}</div>`).join("");
+}
+
+window.addEventListener("beforeprint", renderPrintPosters);
+
+function renderPosterPreview() {
+  const k = (document.getElementById("posterTeamSelect") || {}).value || "A";
+  document.getElementById("posterPreview").innerHTML = buildTeamPosterInnerHtml(k);
+}
+
 function downloadPosterPNG() {
   const k = (document.getElementById("posterTeamSelect") || {}).value || "A";
   const st = getTeamStats(k);
   const tName = state.teams[k] || ("Team " + k);
-  const canvas = document.createElement("canvas");
-  canvas.width = 720;
-  canvas.height = 900;
-  const ctx = canvas.getContext("2d");
 
-  const grad = ctx.createLinearGradient(0, 0, 720, 900);
-  grad.addColorStop(0, "#060d24");
-  grad.addColorStop(0.55, "#0f2461");
-  grad.addColorStop(1, "#071130");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 720, 900);
+  const loadedPosterImgs = {};
+  const photoPlayers = st.squad.filter(p => p.photo);
 
-  ctx.strokeStyle = "#f5c542";
-  ctx.lineWidth = 6;
-  ctx.strokeRect(20, 20, 680, 860);
+  function renderAndExport() {
+    // 2x Retina Ultra-HD Scaling: logical layout 1080px, actual exported PNG 2160px wide (razor-sharp text & photos)
+    const SCALE = 2;
+    const W = 1080;
+    const rowCount = Math.max(1, st.squad.length);
+    const rowH = 88;
+    const rowGap = 14;
+    const listStartY = 304;
+    const neededH = listStartY + rowCount * (rowH + rowGap) + 124;
+    const H = Math.max(1350, neededH);
 
-  ctx.fillStyle = "#fde07a";
-  ctx.font = "bold 20px Arial, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("CRICKET TOURNAMENT AUCTION • OFFICIAL SQUAD", 360, 82);
+    const canvas = document.createElement("canvas");
+    canvas.width = W * SCALE;
+    canvas.height = H * SCALE;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(SCALE, SCALE);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
 
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 44px Arial, sans-serif";
-  ctx.fillText(tName.toUpperCase(), 360, 140);
+    // Team accent palette
+    const accents = {
+      A: { main: "#1d6fe0", glow: "rgba(56,189,248,0.24)", badge: "#60a5fa" },
+      B: { main: "#169458", glow: "rgba(74,222,128,0.24)", badge: "#4ade80" },
+      C: { main: "#0d9488", glow: "rgba(45,212,191,0.24)", badge: "#2dd4bf" },
+      D: { main: "#d97706", glow: "rgba(251,191,36,0.24)", badge: "#fbbf24" }
+    };
+    const ac = accents[k] || accents.A;
 
-  ctx.fillStyle = "#bae6fd";
-  ctx.font = "bold 20px Arial, sans-serif";
-  ctx.fillText(`${st.bought}/${state.settings.maxPlayers} Players  •  Spent: ₹${st.spent}  •  Purse Left: ₹${st.remPurse}`, 360, 185);
+    // 1. Rich background gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, "#050b1f");
+    bgGrad.addColorStop(0.45, "#0d2057");
+    bgGrad.addColorStop(1, "#060d24");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
 
-  let y = 240;
-  if (!st.squad.length) {
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "bold 24px Arial, sans-serif";
-    ctx.fillText("No players drafted yet", 360, 340);
-  } else {
-    st.squad.forEach((p, idx) => {
-      ctx.fillStyle = "rgba(255,255,255,0.08)";
-      ctx.fillRect(54, y - 30, 612, 46);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 22px Arial, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText(`${idx + 1}. ${formatProName(p.name)}`, 72, y);
-      ctx.fillStyle = "#fde07a";
-      ctx.textAlign = "right";
-      ctx.fillText(`₹${p.sold}`, 648, y);
-      y += 56;
-    });
+    // Subtle top spotlight glow
+    const rad = ctx.createRadialGradient(W / 2, 120, 40, W / 2, 120, 560);
+    rad.addColorStop(0, ac.glow);
+    rad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, W, 680);
+
+    // Outer & inner gold border frame
+    ctx.strokeStyle = "#f5c542";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(28, 28, W - 56, H - 56);
+    ctx.strokeStyle = "rgba(245, 197, 66, 0.35)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(42, 42, W - 84, H - 84);
+
+    // 2. Top Kicker Badge
+    ctx.fillStyle = "rgba(245, 197, 66, 0.18)";
+    ctx.strokeStyle = "#f5c542";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(W / 2 - 260, 74, 520, 46, 23);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#fde07a";
+    ctx.font = "900 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("CRICKET TOURNAMENT AUCTION • OFFICIAL SQUAD", W / 2, 97);
+
+    // 3. Team Name
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 64px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(tName.toUpperCase(), W / 2, 180, W - 140);
+
+    // 4. Stats Summary Pill
+    ctx.fillStyle = "rgba(4, 9, 26, 0.58)";
+    ctx.strokeStyle = "rgba(147, 197, 253, 0.38)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(100, 228, W - 200, 48, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#bae6fd";
+    ctx.font = "700 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(
+      `${st.bought}/${state.settings.maxPlayers} Players   •   Spent: ₹${st.spent}   •   Purse Left: ₹${st.remPurse}`,
+      W / 2,
+      252
+    );
+
+    // 5. Squad Rows (DRAWN EXACTLY ONCE — 2x ULTRA-HD)
+    let py = listStartY;
+    if (!st.squad.length) {
+      ctx.fillStyle = "rgba(255,255,255,0.07)";
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(78, py, W - 156, 100, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "700 30px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("No players drafted yet", W / 2, py + 50);
+    } else {
+      st.squad.forEach((p, idx) => {
+        const cardX = 78;
+        const cardW = W - 156;
+        const cy = py + rowH / 2;
+
+        // Card background
+        ctx.fillStyle = idx % 2 === 0 ? "rgba(255, 255, 255, 0.09)" : "rgba(255, 255, 255, 0.055)";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(cardX, py, cardW, rowH, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        // Left accent stripe
+        ctx.fillStyle = ac.badge;
+        ctx.beginPath();
+        ctx.roundRect(cardX, py, 7, rowH, [16, 0, 0, 16]);
+        ctx.fill();
+
+        // Serial Number Badge
+        const numX = cardX + 46;
+        ctx.fillStyle = "rgba(245, 197, 66, 0.18)";
+        ctx.strokeStyle = "rgba(245, 197, 66, 0.65)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(numX, cy, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fde07a";
+        ctx.font = "900 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(idx + 1), numX, cy + 1);
+
+        // Player Name on Left (clean, no avatar next to name)
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 31px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        const nameX = cardX + 82;
+        const rightGroupW = 216;
+        const maxNameW = cardX + cardW - rightGroupW - nameX - 16;
+        ctx.fillText(formatProName(p.name), nameX, cy + 1, Math.max(120, maxNameW));
+
+        // Amount Pill aligned just before Circle Photo on Right
+        const pillW = 122;
+        const pillH = 44;
+        const avR = 30;
+        const avX = cardX + cardW - avR - 18;
+        const pillX = avX - avR - 14 - pillW;
+        const pillY = cy - pillH / 2;
+        ctx.fillStyle = "rgba(245, 197, 66, 0.16)";
+        ctx.strokeStyle = "rgba(245, 197, 66, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(pillX, pillY, pillW, pillH, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fde07a";
+        ctx.font = "900 28px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`₹${p.sold}`, pillX + pillW / 2, cy + 1);
+
+        // Player Circular Photo right next to Amount
+        if (p.photo && loadedPosterImgs[p.id]) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(avX, cy, avR, 0, Math.PI * 2);
+          ctx.clip();
+          const im = loadedPosterImgs[p.id];
+          const iw = im.naturalWidth || im.width || avR * 2;
+          const ih = im.naturalHeight || im.height || avR * 2;
+          const sc = Math.max((avR * 2) / iw, (avR * 2) / ih);
+          const dw = iw * sc;
+          const dh = ih * sc;
+          ctx.drawImage(im, avX - dw / 2, cy - dh / 2, dw, dh);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = "rgba(16, 33, 82, 0.85)";
+          ctx.beginPath();
+          ctx.arc(avX, cy, avR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#fde07a";
+          ctx.font = "700 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("🏏", avX, cy + 2);
+        }
+        ctx.strokeStyle = "#f5c542";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(avX, cy, avR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fde07a";
+        ctx.font = "900 28px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`₹${p.sold}`, pillX + pillW / 2, cy + 1);
+
+        py += rowH + rowGap;
+      });
+    }
+
+    // 6. Footer Credit
+    ctx.strokeStyle = "rgba(245, 197, 66, 0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(90, H - 96);
+    ctx.lineTo(W - 90, H - 96);
+    ctx.stroke();
+
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "700 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("Cricket Mega Auction  •  Crafted by © Zeeshad", W / 2, H - 64);
+
+    // Export Ultra-HD Lossless PNG (2160px wide) via toBlob when available for max reliability on mobile
+    const fileName = `${tName.replace(/[^a-zA-Z0-9_-]/g, "_")}_Squad_Poster_HD.png`;
+    if (canvas.toBlob) {
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.download = fileName;
+        link.href = url;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast(`🖼️ Ultra-HD (${canvas.width}×${canvas.height}) ${tName} poster downloaded!`);
+      }, "image/png", 1.0);
+    } else {
+      const link = document.createElement("a");
+      link.download = fileName;
+      link.href = canvas.toDataURL("image/png", 1.0);
+      link.click();
+      showToast(`🖼️ Ultra-HD (${canvas.width}×${canvas.height}) ${tName} poster downloaded!`);
+    }
   }
 
-  ctx.fillStyle = "#fde68a";
-  ctx.font = "bold 18px Arial, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("Crafted by © Zeeshad", 360, 845);
-
-  const link = document.createElement("a");
-  link.download = `${tName.replace(/[^a-zA-Z0-9_-]/g, "_")}_Squad_Poster.png`;
-  link.href = canvas.toDataURL("image/png");
-  link.click();
-  showToast(`🖼️ ${tName} poster downloaded!`);
+  if (!photoPlayers.length) {
+    renderAndExport();
+    return;
+  }
+  let doneCount = 0;
+  photoPlayers.forEach(p => {
+    const im = new Image();
+    im.onload = function() {
+      loadedPosterImgs[p.id] = im;
+      doneCount++;
+      if (doneCount >= photoPlayers.length) renderAndExport();
+    };
+    im.onerror = function() {
+      doneCount++;
+      if (doneCount >= photoPlayers.length) renderAndExport();
+    };
+    im.src = p.photo;
+  });
 }
 
 
@@ -3393,7 +4110,8 @@ function launchTeamConfetti(teamKey) {
   const palettes = {
     A: ["#1d6fe0", "#60a5fa", "#fde07a", "#ffffff"],
     B: ["#169458", "#4ade80", "#fde07a", "#ffffff"],
-    C: ["#0d9488", "#2dd4bf", "#fde07a", "#ffffff"]
+    C: ["#0d9488", "#2dd4bf", "#fde07a", "#ffffff"],
+    D: ["#d97706", "#fbbf24", "#fef3c7", "#ffffff"]
   };
   const colors = palettes[teamKey] || palettes.A;
   const pieces = Array.from({ length: 75 }, () => ({
@@ -3452,6 +4170,255 @@ function copyCurrentQrUrl() {
 }
 
 
+
+
+
+
+let pendingPhotoPlayerId = null;
+let rawAdjustImage = null;
+
+function triggerPlayerPhotoUpload(pid) {
+  if (!IS_ADMIN) return;
+  const targetId = pid || state.currentPlayerId;
+  if (!targetId) {
+    showToast("⚠️ Pehle Master List ya Stage se koi player select karein!");
+    return;
+  }
+  pendingPhotoPlayerId = targetId;
+  const inp = document.getElementById("playerPhotoInput");
+  if (inp) { inp.value = ""; inp.click(); }
+}
+
+function openPhotoAdjustModal(pid) {
+  if (!IS_ADMIN) return;
+  const targetId = pid || state.currentPlayerId;
+  const p = state.players.find(x => x.id === targetId);
+  if (!p || !p.photo) {
+    triggerPlayerPhotoUpload(targetId);
+    return;
+  }
+  pendingPhotoPlayerId = targetId;
+  const img = new Image();
+  img.onload = function() {
+    rawAdjustImage = img;
+    document.getElementById("photoZoomRange").value = "1";
+    document.getElementById("photoPanXRange").value = "0";
+    document.getElementById("photoPanYRange").value = "0";
+    redrawPhotoAdjustCanvas();
+    document.getElementById("photoAdjustModal").classList.add("open");
+  };
+  img.onerror = function() {
+    showToast("⚠️ Photo load nahi hua. Dobara select karein.");
+  };
+  img.src = p.photo;
+}
+
+function onPlayerPhotoFileSelected(inputEl) {
+  if (!IS_ADMIN || !pendingPhotoPlayerId) return;
+  const file = inputEl && inputEl.files && inputEl.files[0];
+  if (!file) return;
+
+  // Use ObjectURL for instant, low-memory loading even on large multi-MB photos (5–25MB+)
+  const objUrl = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = function() {
+    try {
+      // Normalize ultra-huge images (>1600px) onto an offscreen canvas so mobile browsers never crash or drop the upload
+      const maxLoadDim = 1600;
+      let w = img.naturalWidth || img.width || 1000;
+      let h = img.naturalHeight || img.height || 1000;
+      if (Math.max(w, h) > maxLoadDim) {
+        const ratio = maxLoadDim / Math.max(w, h);
+        const normCanvas = document.createElement("canvas");
+        normCanvas.width = Math.round(w * ratio);
+        normCanvas.height = Math.round(h * ratio);
+        const nctx = normCanvas.getContext("2d");
+        nctx.imageSmoothingEnabled = true;
+        nctx.imageSmoothingQuality = "high";
+        nctx.drawImage(img, 0, 0, normCanvas.width, normCanvas.height);
+        const normalizedImg = new Image();
+        normalizedImg.onload = function() {
+          URL.revokeObjectURL(objUrl);
+          rawAdjustImage = normalizedImg;
+          document.getElementById("photoZoomRange").value = "1";
+          document.getElementById("photoPanXRange").value = "0";
+          document.getElementById("photoPanYRange").value = "0";
+          redrawPhotoAdjustCanvas();
+          document.getElementById("photoAdjustModal").classList.add("open");
+        };
+        normalizedImg.src = normCanvas.toDataURL("image/jpeg", 0.92);
+      } else {
+        URL.revokeObjectURL(objUrl);
+        rawAdjustImage = img;
+        document.getElementById("photoZoomRange").value = "1";
+        document.getElementById("photoPanXRange").value = "0";
+        document.getElementById("photoPanYRange").value = "0";
+        redrawPhotoAdjustCanvas();
+        document.getElementById("photoAdjustModal").classList.add("open");
+      }
+    } catch (err) {
+      URL.revokeObjectURL(objUrl);
+      showToast("⚠️ Photo process error. Koi chhoti image try karein.");
+    }
+  };
+  img.onerror = function() {
+    URL.revokeObjectURL(objUrl);
+    showToast("⚠️ Photo open nahi ho paya. JPG/PNG format try karein.");
+  };
+  img.src = objUrl;
+}
+
+function redrawPhotoAdjustCanvas() {
+  const canvas = document.getElementById("photoAdjustCanvas");
+  if (!canvas || !rawAdjustImage) return;
+  const ctx = canvas.getContext("2d");
+  const size = canvas.width;
+  const zoom = Number(document.getElementById("photoZoomRange").value) || 1;
+  const panX = (Number(document.getElementById("photoPanXRange").value) || 0) / 100;
+  const panY = (Number(document.getElementById("photoPanYRange").value) || 0) / 100;
+
+  ctx.clearRect(0, 0, size, size);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+  ctx.clip();
+
+  const iw = rawAdjustImage.naturalWidth || rawAdjustImage.width || size;
+  const ih = rawAdjustImage.naturalHeight || rawAdjustImage.height || size;
+  const scale = Math.max(size / iw, size / ih) * zoom;
+  const dw = iw * scale;
+  const dh = ih * scale;
+  const maxShiftX = Math.max(0, (dw - size) / 2) + size * 0.25;
+  const maxShiftY = Math.max(0, (dh - size) / 2) + size * 0.25;
+  const dx = (size - dw) / 2 + panX * maxShiftX;
+  const dy = (size - dh) / 2 + panY * maxShiftY;
+
+  ctx.drawImage(rawAdjustImage, dx, dy, dw, dh);
+  ctx.restore();
+}
+
+function saveAdjustedPlayerPhoto() {
+  if (!IS_ADMIN || !pendingPhotoPlayerId || !rawAdjustImage) return;
+  const pid = pendingPhotoPlayerId;
+  const iw = rawAdjustImage.naturalWidth || rawAdjustImage.width || 600;
+  const ih = rawAdjustImage.naturalHeight || rawAdjustImage.height || 600;
+  // Crisp HD output capped safely at 640px so large photos always save & sync reliably without QuotaExceededError
+  const outSize = Math.min(1080, Math.round(Math.min(iw, ih)));
+  const outCanvas = document.createElement("canvas");
+  outCanvas.width = outSize;
+  outCanvas.height = outSize;
+  const ctx = outCanvas.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  const zoom = Number(document.getElementById("photoZoomRange").value) || 1;
+  const panX = (Number(document.getElementById("photoPanXRange").value) || 0) / 100;
+  const panY = (Number(document.getElementById("photoPanYRange").value) || 0) / 100;
+
+  ctx.beginPath();
+  ctx.arc(outSize / 2, outSize / 2, outSize / 2, 0, Math.PI * 2);
+  ctx.clip();
+
+  const scale = Math.max(outSize / iw, outSize / ih) * zoom;
+  const dw = iw * scale;
+  const dh = ih * scale;
+  const maxShiftX = Math.max(0, (dw - outSize) / 2) + outSize * 0.25;
+  const maxShiftY = Math.max(0, (dh - outSize) / 2) + outSize * 0.25;
+  const dx = (outSize - dw) / 2 + panX * maxShiftX;
+  const dy = (outSize - dh) / 2 + panY * maxShiftY;
+
+  ctx.drawImage(rawAdjustImage, dx, dy, dw, dh);
+
+  const p = state.players.find(x => x.id === pid);
+  if (p) {
+    // High-quality WebP/JPEG fallback keeps base64 compact for localStorage & Firebase/P2P sync while staying razor-sharp
+    let dataUrl = outCanvas.toDataURL("image/png");
+    if (dataUrl.length > 350000) {
+      dataUrl = outCanvas.toDataURL("image/webp", 0.9);
+      if (!dataUrl.startsWith("data:image/webp")) {
+        dataUrl = outCanvas.toDataURL("image/jpeg", 0.9);
+      }
+    }
+    p.photo = dataUrl;
+    syncNow();
+    renderSpotlightAndLiveStrip();
+    renderMasterList();
+    renderPrintPosters();
+    showToast(`📸 HD Circle Photo saved for ${p.id}. ${p.name || "Player"}!`);
+  }
+  pendingPhotoPlayerId = null;
+  closeModal("photoAdjustModal");
+}
+
+
+let lastAutoSettledKey = "";
+let auctionRunning = false;
+let maxBidOrderByPlayer = {};
+
+function trackMaxBidTimestamp(pid, teamKey, amount) {
+  if (!pid || !teamKey || !amount) return;
+  const st = getTeamStats(teamKey);
+  if (st.remSlots <= 0) return;
+  if (Number(amount) === Number(st.maxBid)) {
+    const key = `${pid}_${teamKey}_${st.maxBid}`;
+    if (!maxBidOrderByPlayer[key]) {
+      maxBidOrderByPlayer[key] = Date.now();
+    }
+  }
+}
+
+function autoSettleOnTimerEnd() {
+  if (!IS_ADMIN || isApplyingRemote) return;
+  const pid = state.currentPlayerId;
+  if (!pid) return;
+  const p = state.players.find(x => x.id === pid);
+  if (!p || !p.name || !p.name.trim() || p.status === "Sold") return;
+  const lb = state.liveBid || makeEmptyLiveBid(pid, state.settings.defaultBase);
+  if (lb.timerPaused) return;
+  const endAt = Number(lb.timerEndAt) || 0;
+  if (!endAt || Date.now() < endAt) return;
+
+  const settleKey = `${pid}_${lb.amount}_${lb.team}_${endAt}`;
+  if (lastAutoSettledKey === settleKey) return;
+  lastAutoSettledKey = settleKey;
+
+  const activeKeys = getActiveTeamKeys();
+  const bidAmt = Number(lb.amount) || 0;
+
+  if (bidAmt <= 0) {
+    // Nobody bought -> automatic Unsold
+    document.getElementById("soldToSelect").value = "Unsold";
+    confirmAction("Unsold");
+    showToast("⏱️ Time up — Player auto-marked Unsold!", false);
+    return;
+  }
+
+  // Determine highest bidder (and tie-break by who reached their Max Bid first if multiple teams tied at same max bid)
+  let winnerTeam = ["A", "B", "C", "D"].includes(lb.team) ? lb.team : "";
+  const tiedTeams = activeKeys.filter(k => {
+    const st = getTeamStats(k);
+    return st.remSlots > 0 && bidAmt === st.maxBid && bidAmt >= Number(lb.basePrice || p.base || state.settings.defaultBase);
+  });
+  if (tiedTeams.length >= 2) {
+    tiedTeams.sort((a, b) => {
+      const stA = getTeamStats(a);
+      const stB = getTeamStats(b);
+      const ta = maxBidOrderByPlayer[`${pid}_${a}_${stA.maxBid}`] || Number.MAX_SAFE_INTEGER;
+      const tb = maxBidOrderByPlayer[`${pid}_${b}_${stB.maxBid}`] || Number.MAX_SAFE_INTEGER;
+      if (ta !== tb) return ta - tb;
+      return a === winnerTeam ? -1 : 1;
+    });
+    winnerTeam = tiedTeams[0];
+  }
+
+  if (winnerTeam) {
+    document.getElementById("soldPriceSelect").value = String(bidAmt);
+    document.getElementById("soldToSelect").value = winnerTeam;
+    confirmAction("Sold");
+    showToast(`🔨 Time up — Auto SOLD to ${state.teams[winnerTeam]} for ₹${bidAmt}!`, true);
+  }
+}
+
+setInterval(autoSettleOnTimerEnd, 400);
 
 // Boot
 applyRoleVisibility();
