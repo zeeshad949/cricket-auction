@@ -1208,6 +1208,15 @@
   .timer-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
   .timer-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
   .timer-left .timer-clock { display: none !important; }
+  body.non-admin .timer-ctrls { display: none !important; }
+  body.non-admin .timer-clock-right {
+    font-size: 38px !important;
+    min-width: 112px !important;
+    padding: 8px 18px !important;
+    border-color: #fde07a !important;
+    color: #fde07a !important;
+    box-shadow: 0 0 18px rgba(245, 197, 66, 0.25);
+  }
   .timer-call { font-size: 11px; letter-spacing: 0.9px; padding: 4px 11px; white-space: nowrap; }
   .timer-ctrls { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .timer-clock-right {
@@ -1317,6 +1326,110 @@
     .timer-ctrls { flex: 1 1 auto !important; }
     .timer-ctrls .btn-sm { flex: 1 1 auto !important; height: 34px !important; font-size: 12px !important; }
     .timer-clock-right { font-size: 28px !important; min-width: 78px !important; padding: 5px 12px !important; }
+  }
+
+
+  /* v51: WhatsApp-style Live Chat Box under Audit Log */
+  .chat-card {
+    background: var(--card-bg); border-radius: var(--radius);
+    border: 1.5px solid var(--line); box-shadow: var(--shadow-card);
+    overflow: hidden; margin-top: 10px;
+  }
+  .chat-card.minimized { display: none !important; }
+  .chat-card:not(.minimized) { display: block !important; }
+  .chat-messages {
+    max-height: 290px; overflow-y: auto; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 7px;
+    background: #eef3f9;
+  }
+  .chat-msg {
+    background: #ffffff; border: 1px solid var(--line);
+    border-radius: 11px; padding: 7px 10px;
+    box-shadow: 0 1px 3px rgba(6, 13, 36, 0.05);
+  }
+  .chat-msg.role-admin { border-left: 3.5px solid #d99b16; background: #fffdf5; }
+  .chat-msg.role-owner { border-left: 3.5px solid #0d9488; background: #f2fbf9; }
+  .chat-msg-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 3px; font-size: 11px;
+  }
+  .chat-sender { font-weight: 900; color: var(--ink); }
+  .chat-role-tag {
+    font-size: 9.5px; font-weight: 900; padding: 1.5px 6px; border-radius: 99px;
+    background: #e2e8f0; color: #334155; text-transform: uppercase;
+  }
+  .chat-msg.role-admin .chat-role-tag { background: #fef3c7; color: #92400e; }
+  .chat-msg.role-owner .chat-role-tag { background: #ccfbf1; color: #0f766e; }
+  .chat-meta-right { display: inline-flex; align-items: center; gap: 6px; }
+  .chat-time { font-size: 10px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .chat-del-btn {
+    border: none; background: #fee2e2; color: #b91c1c;
+    border-radius: 6px; padding: 1px 6px; font-size: 10px; font-weight: 900; cursor: pointer;
+  }
+  .chat-text { font-size: 13px; color: var(--ink); word-break: break-word; line-height: 1.38; }
+  .chat-emoji-bar {
+    display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    padding: 6px 10px; background: #f8fafc; border-top: 1px solid var(--line-soft);
+  }
+  .chat-emoji-btn {
+    border: 1px solid var(--line); background: #fff; border-radius: 7px;
+    padding: 2px 7px; font-size: 14px; cursor: pointer; line-height: 1.2;
+  }
+  .chat-input-row {
+    display: flex; gap: 7px; padding: 8px 10px;
+    background: #ffffff; border-top: 1px solid var(--line);
+  }
+  .chat-input-row input {
+    flex: 1; min-width: 0; height: 38px; padding: 6px 11px;
+    border-radius: 9px; border: 1.5px solid var(--line); font-size: 13.5px; font-weight: 600; outline: none;
+  }
+  .chat-input-row input:focus { border-color: var(--teal); }
+  .viewer-name-box {
+    background: #f8fafc; border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 12px; margin-bottom: 12px;
+  }
+  @media print { .chat-card, .sec-hdr.chat-hdr { display: none !important; } }
+
+
+  /* v52: WhatsApp-style swipe-right to reply */
+  .chat-msg {
+    position: relative;
+    touch-action: pan-y;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    user-select: none;
+  }
+  .chat-msg.swiping { transition: none; }
+  .chat-msg.reply-ready { box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.55); }
+  .chat-reply-quote {
+    background: rgba(15, 23, 42, 0.06);
+    border-left: 3px solid #0d9488;
+    border-radius: 7px;
+    padding: 4px 8px;
+    margin-bottom: 5px;
+    font-size: 11px;
+    color: var(--ink-2);
+  }
+  .chat-reply-quote strong { color: var(--teal); font-weight: 900; }
+  .chat-reply-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    background: #e6f7f4;
+    border-top: 1px solid #8ad3c3;
+    border-left: 4px solid #0d9488;
+    font-size: 11.5px;
+    color: #0f172a;
+  }
+  .chat-reply-bar.show { display: flex; }
+  .chat-reply-bar-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-reply-cancel {
+    border: none; background: #cbd5e1; color: #0f172a;
+    border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+  }
+  .chat-swipe-hint {
+    font-size: 10px; color: var(--muted); padding: 3px 12px 0 12px; background: #eef3f9; font-weight: 700;
   }
 
 </style>
@@ -1557,7 +1670,45 @@
   </div>
 
 
-  <!-- PRINT-ONLY OFFICIAL SQUAD POSTERS (3 OR 4 TEAMS AUTOMATICALLY) -->
+
+  <!-- LIVE GROUP CHAT BOX (UNDER AUDIT LOG, DEFAULT MINIMIZED) -->
+  <div class="sec-hdr chat-hdr no-print" style="margin-top:16px;">
+    <span>💬 LIVE AUCTION CHAT</span>
+    <div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;">
+      <span id="chatCountMeta" style="font-size:11px;color:#fde68a;">0 Msgs</span>
+      <button class="btn btn-sm btn-gold admin-only" id="chatEnableBtn" onclick="toggleChatEnabled()" style="height:26px;padding:0 9px;font-size:11px;">🔒 Chat OFF</button>
+      <button class="btn btn-sm btn-glass" id="chatToggleBtn" onclick="toggleChatBox()" style="height:26px;padding:0 9px;font-size:11px;">➕ Maximize</button>
+    </div>
+  </div>
+  <div class="chat-card minimized no-print" id="chatCard">
+    <div id="chatLockedBanner" style="display:none;padding:10px 12px;background:#fef2f2;color:#b91c1c;font-weight:800;font-size:12px;text-align:center;border-bottom:1px solid #fecaca;">🔒 Chat is currently OFF by Admin.</div>
+    <div class="chat-messages" id="chatMessagesList">
+      <div style="color:#64748b;text-align:center;padding:10px;font-size:12px;">No messages yet. Start chatting!</div>
+    </div>
+    <div class="chat-swipe-hint">👉 Tip: Swipe any message right to reply</div>
+    <div class="chat-reply-bar" id="chatReplyBar">
+      <div class="chat-reply-bar-text" id="chatReplyPreview">Replying to...</div>
+      <button type="button" class="chat-reply-cancel" onclick="clearReplyTarget()">✕</button>
+    </div>
+    <div class="chat-emoji-bar">
+      <button type="button" class="chat-emoji-btn" onclick="insertChatEmoji('🏏')">🏏</button>
+      <button type="button" class="chat-emoji-btn" onclick="insertChatEmoji('🔥')">🔥</button>
+      <button type="button" class="chat-emoji-btn" onclick="insertChatEmoji('🔨')">🔨</button>
+      <button type="button" class="chat-emoji-btn" onclick="insertChatEmoji('👏')">👏</button>
+      <button type="button" class="chat-emoji-btn" onclick="insertChatEmoji('😂')">😂</button>
+      <button type="button" class="chat-emoji-btn" onclick="insertChatEmoji('😮')">😮</button>
+      <button type="button" class="chat-emoji-btn" onclick="insertChatEmoji('💪')">💪</button>
+      <button type="button" class="chat-emoji-btn" onclick="insertChatEmoji('👑')">👑</button>
+      <button type="button" class="chat-emoji-btn" onclick="insertChatEmoji('❤️')">❤️</button>
+      <button type="button" class="chat-emoji-btn" onclick="insertChatEmoji('👍')">👍</button>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Type a message..." maxlength="240" onkeydown="if(event.key==='Enter')sendChatMessage()">
+      <button class="btn btn-sm btn-teal" onclick="sendChatMessage()" style="height:38px;padding:0 14px;">Send</button>
+    </div>
+  </div>
+
+    <!-- PRINT-ONLY OFFICIAL SQUAD POSTERS (3 OR 4 TEAMS AUTOMATICALLY) -->
   <div id="printPostersSection">
     <div class="sec-hdr" style="margin:0 0 8px 0;">
       <span>🖼️ OFFICIAL TEAM SQUAD POSTERS</span>
@@ -1713,6 +1864,23 @@
   </div>
 </div>
 
+
+<!-- VIEWER NAME PROMPT MODAL -->
+<div class="modal-bg no-print" id="viewerNameModal">
+  <div class="modal" style="max-width:380px;">
+    <h3>👁️ Enter Your Name to Join</h3>
+    <div class="viewer-name-box">
+      <div class="field" style="margin-bottom:0;">
+        <label>Your Name (Shown in Chat)</label>
+        <input type="text" id="viewerNameInput" placeholder="e.g. Rahul, Aman..." maxlength="30" onkeydown="if(event.key==='Enter')saveViewerName()">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-teal" onclick="saveViewerName()">✓ Continue</button>
+    </div>
+  </div>
+</div>
+
 <!-- TOAST -->
 <div class="toast no-print" id="toast">
   <span id="toastMsg"></span>
@@ -1758,6 +1926,7 @@ function makeDefaultState() {
     lastFlash: null,
     masterMinimized: true,
     auditLog: [],
+    chatEnabled: true,
     history: []
   };
 }
@@ -1808,6 +1977,7 @@ function applyRemoteState(remote) {
   if (!state.liveBid.skips) state.liveBid.skips = { A: false, B: false, C: false };
   if (Array.isArray(remote.auditLog)) state.auditLog = remote.auditLog;
   else if (remote.auditLog && typeof remote.auditLog === "object") state.auditLog = Object.values(remote.auditLog);
+  state.chatEnabled = (remote.chatEnabled !== false);
   state.masterMinimized = true;
 
   const newBidKey = `${state.liveBid.playerId}_${state.liveBid.amount}_${state.liveBid.team}`;
@@ -2780,6 +2950,7 @@ function applyRoleVisibility() {
   }
   document.getElementById("ownerDeck").style.display = IS_OWNER ? "block" : "none";
   document.getElementById("viewerBar").style.display = IS_VIEWER ? "block" : "none";
+  document.body.classList.toggle("non-admin", !IS_ADMIN);
   const tCtrls = document.getElementById("timerAdminCtrls");
   if (tCtrls) {
     tCtrls.style.display = IS_ADMIN ? "inline-flex" : "none";
@@ -3417,6 +3588,7 @@ function cleanStateForSync() {
     liveBid: state.liveBid,
     lastFlash: state.lastFlash || null,
     auditLog: Array.isArray(state.auditLog) ? state.auditLog.slice(0, 80) : [],
+    chatEnabled: state.chatEnabled !== false,
     masterMinimized: !!state.masterMinimized,
     updatedAt: Date.now()
   };
@@ -3444,6 +3616,246 @@ function pushStateToLive() {
     try { c.send(payload); } catch (e) {}
   });
   updateConnectedCount();
+}
+
+
+let chatMessages = [];
+let chatMinimized = true;
+let viewerChatName = "";
+try { viewerChatName = (localStorage.getItem("cma_viewer_name") || "").trim(); } catch (e) {}
+
+function getCurrentChatSender() {
+  if (IS_ADMIN) return { name: "Admin", role: "admin", tag: "ADMIN" };
+  if (IS_OWNER) return { name: state.teams[CURRENT_ROLE] || ("Team " + CURRENT_ROLE), role: "owner", tag: "OWNER" };
+  return { name: viewerChatName || "Viewer", role: "viewer", tag: "VIEWER" };
+}
+
+function promptViewerNameIfNeeded() {
+  if (!IS_VIEWER) return;
+  if (!viewerChatName) {
+    const inp = document.getElementById("viewerNameInput");
+    if (inp) inp.value = "";
+    const m = document.getElementById("viewerNameModal");
+    if (m) m.classList.add("open");
+  }
+}
+
+function saveViewerName() {
+  const inp = document.getElementById("viewerNameInput");
+  const nm = (inp ? inp.value : "").trim();
+  if (!nm) {
+    showToast("⚠️ Apna naam likhein!");
+    return;
+  }
+  viewerChatName = nm.slice(0, 30);
+  try { localStorage.setItem("cma_viewer_name", viewerChatName); } catch (e) {}
+  closeModal("viewerNameModal");
+  renderChatBox();
+updateChatGateUI();
+  showToast(`👋 Welcome ${viewerChatName}!`, false);
+}
+
+function toggleChatBox() {
+  chatMinimized = !chatMinimized;
+  updateChatToggleUI();
+}
+
+function updateChatToggleUI() {
+  const card = document.getElementById("chatCard");
+  const btn = document.getElementById("chatToggleBtn");
+  if (card) {
+    card.classList.toggle("minimized", chatMinimized);
+    card.style.display = chatMinimized ? "none" : "block";
+  }
+  if (btn) btn.textContent = chatMinimized ? "➕ Maximize" : "➖ Minimize";
+}
+
+function insertChatEmoji(em) {
+  const inp = document.getElementById("chatInput");
+  if (!inp) return;
+  inp.value = (inp.value || "") + em;
+  inp.focus();
+}
+
+
+let activeReplyTo = null;
+let swipeState = { el: null, msgId: null, startX: 0, startY: 0, dx: 0, active: false };
+
+function setReplyTarget(msgId) {
+  const m = chatMessages.find(x => String(x.id) === String(msgId));
+  if (!m) return;
+  activeReplyTo = { id: String(m.id), sender: m.sender || "User", text: String(m.text || "").slice(0, 90) };
+  const bar = document.getElementById("chatReplyBar");
+  const prev = document.getElementById("chatReplyPreview");
+  if (prev) prev.innerHTML = `↩ Replying to <strong>${esc(activeReplyTo.sender)}</strong>: ${esc(activeReplyTo.text)}`;
+  if (bar) bar.classList.add("show");
+  const inp = document.getElementById("chatInput");
+  if (inp) inp.focus();
+}
+
+function clearReplyTarget() {
+  activeReplyTo = null;
+  const bar = document.getElementById("chatReplyBar");
+  if (bar) bar.classList.remove("show");
+}
+
+function attachChatSwipeHandlers() {
+  const list = document.getElementById("chatMessagesList");
+  if (!list || list.dataset.swipeBound === "1") return;
+  list.dataset.swipeBound = "1";
+
+  list.addEventListener("pointerdown", e => {
+    if (e.target.closest(".chat-del-btn")) return;
+    const card = e.target.closest(".chat-msg");
+    if (!card) return;
+    swipeState = {
+      el: card,
+      msgId: card.dataset.msgId || "",
+      startX: e.clientX,
+      startY: e.clientY,
+      dx: 0,
+      active: true
+    };
+    card.classList.add("swiping");
+  });
+
+  list.addEventListener("pointermove", e => {
+    if (!swipeState.active || !swipeState.el) return;
+    const dx = e.clientX - swipeState.startX;
+    const dy = e.clientY - swipeState.startY;
+    if (Math.abs(dy) > 36 && dx < 15) {
+      swipeState.el.style.transform = "";
+      swipeState.el.classList.remove("swiping", "reply-ready");
+      swipeState.active = false;
+      return;
+    }
+    if (dx > 0) {
+      const clamped = Math.min(84, dx);
+      swipeState.dx = clamped;
+      swipeState.el.style.transform = `translateX(${clamped}px)`;
+      swipeState.el.classList.toggle("reply-ready", clamped >= 48);
+    }
+  });
+
+  function finishSwipe() {
+    if (!swipeState.active || !swipeState.el) return;
+    const card = swipeState.el;
+    const msgId = swipeState.msgId;
+    const shouldReply = swipeState.dx >= 48;
+    card.style.transform = "";
+    card.classList.remove("swiping", "reply-ready");
+    swipeState = { el: null, msgId: null, startX: 0, startY: 0, dx: 0, active: false };
+    if (shouldReply && msgId) setReplyTarget(msgId);
+  }
+
+  list.addEventListener("pointerup", finishSwipe);
+  list.addEventListener("pointercancel", finishSwipe);
+}
+
+function renderChatBox() {
+  const list = document.getElementById("chatMessagesList");
+  const meta = document.getElementById("chatCountMeta");
+  if (meta) meta.textContent = `${chatMessages.length} Msgs`;
+  if (!list) return;
+  if (!chatMessages.length) {
+    list.innerHTML = '<div style="color:#64748b;text-align:center;padding:10px;font-size:12px;">No messages yet. Start chatting!</div>';
+    return;
+  }
+  list.innerHTML = chatMessages.map(m => {
+    const t = new Date(m.at || Date.now()).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+    const roleCls = m.role === "admin" ? "role-admin" : (m.role === "owner" ? "role-owner" : "");
+    const delBtn = IS_ADMIN ? `<button type="button" class="chat-del-btn" onclick="deleteChatMessage('${esc(String(m.id))}')">✕</button>` : "";
+    return `
+      <div class="chat-msg ${roleCls}" data-msg-id="${esc(String(m.id))}">
+        ${m.replyTo ? `<div class="chat-reply-quote">↩ <strong>${esc(m.replyTo.sender || "User")}</strong>: ${esc(m.replyTo.text || "")}</div>` : ""}
+        <div class="chat-msg-head">
+          <div><span class="chat-sender">${esc(m.sender || "Viewer")}</span> <span class="chat-role-tag">${esc(m.tag || "VIEWER")}</span></div>
+          <div class="chat-meta-right"><span class="chat-time">${t}</span>${delBtn}</div>
+        </div>
+        <div class="chat-text">${esc(m.text)}</div>
+      </div>`;
+  }).join("");
+  list.scrollTop = list.scrollHeight;
+  attachChatSwipeHandlers();
+}
+
+function broadcastChatSync() {
+  if (!IS_ADMIN || !liveConnected) return;
+  const payload = { type: "CHAT_SYNC", messages: chatMessages.slice(-120) };
+  hostConnections = hostConnections.filter(c => c.open);
+  hostConnections.forEach(c => { try { c.send(payload); } catch (e) {} });
+}
+
+function toggleChatEnabled() {
+  if (!IS_ADMIN) return;
+  state.chatEnabled = !(state.chatEnabled !== false);
+  syncNow();
+  updateChatGateUI();
+  showToast(state.chatEnabled ? "💬 Chat ON for everyone!" : "🔒 Chat OFF — Only Admin can manage.", false);
+}
+
+function updateChatGateUI() {
+  const enabled = (state.chatEnabled !== false);
+  const btn = document.getElementById("chatEnableBtn");
+  if (btn) {
+    btn.textContent = enabled ? "💬 Chat ON" : "🔒 Chat OFF";
+    btn.className = enabled ? "btn btn-sm btn-teal admin-only" : "btn btn-sm btn-danger admin-only";
+  }
+  const card = document.getElementById("chatCard");
+  const inp = document.getElementById("chatInput");
+  const sendBtn = card ? card.querySelector(".chat-input-row button") : null;
+  const lockBanner = document.getElementById("chatLockedBanner");
+  const lockedForUser = (!IS_ADMIN && !enabled);
+  if (inp) {
+    inp.disabled = lockedForUser;
+    inp.placeholder = lockedForUser ? "Chat is turned OFF by Admin..." : "Type a message...";
+  }
+  if (sendBtn) sendBtn.disabled = lockedForUser;
+  if (lockBanner) lockBanner.style.display = lockedForUser ? "block" : "none";
+}
+
+function sendChatMessage() {
+  if (!IS_ADMIN && state.chatEnabled === false) {
+    showToast("🔒 Admin ne Chat OFF kiya hua hai.");
+    return;
+  }
+  const inp = document.getElementById("chatInput");
+  if (!inp) return;
+  const txt = (inp.value || "").trim();
+  if (!txt) return;
+  if (IS_VIEWER && !viewerChatName) {
+    promptViewerNameIfNeeded();
+    return;
+  }
+  const sender = getCurrentChatSender();
+  const msg = {
+    id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    sender: sender.name,
+    role: sender.role,
+    tag: sender.tag,
+    text: txt.slice(0, 240),
+    replyTo: activeReplyTo ? { id: activeReplyTo.id, sender: activeReplyTo.sender, text: activeReplyTo.text } : null,
+    at: Date.now()
+  };
+  clearReplyTarget();
+  if (IS_ADMIN) {
+    chatMessages.push(msg);
+    if (chatMessages.length > 120) chatMessages = chatMessages.slice(-120);
+    renderChatBox();
+    broadcastChatSync();
+  } else if (liveConnected && clientConn && clientConn.open) {
+    clientConn.send({ type: "CHAT_MSG", msg });
+  } else {
+    showToast("⚠️ Live connection active nahi hai.");
+  }
+  inp.value = "";
+}
+
+function deleteChatMessage(msgId) {
+  if (!IS_ADMIN || !msgId) return;
+  chatMessages = chatMessages.filter(m => String(m.id) !== String(msgId));
+  renderChatBox();
+  broadcastChatSync();
 }
 
 function handleIncomingFromOwner(conn, msg) {
@@ -3525,6 +3937,23 @@ function handleIncomingFromOwner(conn, msg) {
     pushStateToLive();
     conn.send({ type: "ACK", msg: "✕ You skipped this player." });
     showToast(`✕ ${state.teams[teamKey]} skipped current player.`, false);
+  } else if (msg.type === "CHAT_MSG" && msg.msg && msg.msg.text) {
+    if (state.chatEnabled === false) {
+      try { conn.send({ type: "REJECT", reason: "Chat is OFF by Admin." }); } catch (e) {}
+      return;
+    }
+    chatMessages.push({
+      id: String(msg.msg.id || ("m_" + Date.now())),
+      sender: String(msg.msg.sender || "Viewer").slice(0, 30),
+      role: ["admin", "owner", "viewer"].includes(msg.msg.role) ? msg.msg.role : "viewer",
+      tag: String(msg.msg.tag || "VIEWER").slice(0, 12),
+      text: String(msg.msg.text).slice(0, 240),
+      replyTo: msg.msg.replyTo && msg.msg.replyTo.text ? { id: String(msg.msg.replyTo.id || ""), sender: String(msg.msg.replyTo.sender || "User").slice(0, 30), text: String(msg.msg.replyTo.text).slice(0, 90) } : null,
+      at: Number(msg.msg.at) || Date.now()
+    });
+    if (chatMessages.length > 120) chatMessages = chatMessages.slice(-120);
+    renderChatBox();
+    broadcastChatSync();
   }
 }
 
@@ -3557,6 +3986,7 @@ function connectLive(autoParams = null) {
       hostConnections.push(conn);
       conn.on("open", () => {
         conn.send({ type: "STATE", data: cleanStateForSync() });
+        conn.send({ type: "CHAT_SYNC", messages: chatMessages.slice(-120) });
         updateConnectedCount();
       });
       conn.on("data", data => handleIncomingFromOwner(conn, data));
@@ -3604,7 +4034,10 @@ function connectToHost(roomCode) {
   });
   clientConn.on("data", msg => {
     if (!msg || typeof msg !== "object") return;
-    if (msg.type === "STATE" && msg.data) {
+    if (msg.type === "CHAT_SYNC" && Array.isArray(msg.messages)) {
+      chatMessages = msg.messages.slice(-120);
+      renderChatBox();
+    } else if (msg.type === "STATE" && msg.data) {
       applyRemoteState(msg.data);
     } else if (msg.type === "ACK") {
       showToast(msg.msg, false);
@@ -3769,10 +4202,20 @@ function renderAuditLog() {
   box.innerHTML = orderedLogs.map(ev => {
     const t = new Date(ev.at || Date.now()).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
     const tagCls = ev.type === "sold" ? "sold" : (ev.type === "unsold" ? "unsold" : (ev.type === "undo" ? "undo" : "bid"));
+    let lineHtml = `<strong>${esc(ev.label)}</strong> <span style="color:#475569;">${esc(ev.detail)}</span>`;
+    if (ev.type === "sold") {
+      const parts = String(ev.detail || "").split("•").map(s => s.trim());
+      const teamPart = (parts[0] || "").toUpperCase();
+      const amtPart = parts[1] || "";
+      lineHtml = `<strong>${esc(ev.label)}</strong> <span style="color:#15803d;font-weight:800;">Sold To</span> <strong>${esc(teamPart)}</strong> <span style="color:#15803d;font-weight:800;">At</span> <strong>${esc(amtPart)}</strong>`;
+    } else if (ev.type === "bid") {
+      const detUpper = String(ev.detail || "").replace(/^([^•]+)/, m => m.toUpperCase());
+      lineHtml = `<strong>${esc(ev.label)}</strong> <span style="color:#475569;">${esc(detUpper)}</span>`;
+    }
     return `
       <div class="audit-item">
         <span class="audit-tag ${tagCls}">${esc(String(ev.type || "LOG").toUpperCase())}</span>
-        <div style="flex:1;min-width:0;"><strong>${esc(ev.label)}</strong> <span style="color:#475569;">${esc(ev.detail)}</span></div>
+        <div style="flex:1;min-width:0;">${lineHtml}</div>
         <span class="audit-time">${t}</span>
       </div>`;
   }).join("");
@@ -4433,6 +4876,9 @@ updateMasterToggleUI();
 updateSoundBtnUI();
 updateVoiceSelectUI();
 renderAll();
+updateChatToggleUI();
+renderChatBox();
+promptViewerNameIfNeeded();
 initLiveFromUrlOrStorage();
 </script>
 </body>
