@@ -987,6 +987,10 @@
     .purse-hero strong { font-size: 15px !important; }
     .stat-row { font-size: 10.5px !important; padding: 2px 0 !important; }
     .sec-hdr { margin: 6px 0 4px 0 !important; padding: 5px 9px !important; font-size: 11.5px !important; box-shadow: none !important; }
+    .sec-hdr.no-print { display: none !important; }
+    #masterSecHdr:not(.no-print) { display: flex !important; }
+    #masterCard.minimized { display: none !important; }
+    #masterCard:not(.minimized) { display: block !important; }
     .squads-wrap { gap: 5px !important; }
     .squad-card, .master-card { box-shadow: none !important; }
     .squad-body.minimized { display: block !important; }
@@ -995,6 +999,8 @@
     .squad-card th, .squad-card td { padding: 2.8px 6px !important; font-size: 10.5px !important; }
     .page-break { page-break-before: always !important; break-before: page !important; }
     .master-card.minimized { display: none !important; }
+    .master-card:not(.minimized) { display: block !important; }
+    .master-table { display: table !important; width: 100% !important; }
     .master-table { display: table !important; width: 100% !important; }
     .master-table thead { display: table-header-group !important; }
     .master-table tbody { display: table-row-group !important; }
@@ -1495,6 +1501,90 @@
     font-size: 10px; color: var(--muted); padding: 3px 12px 0 12px; background: #eef3f9; font-weight: 700;
   }
 
+
+  /* v64: Decorated Official Team Poster with Owner Photo Medallion */
+  .poster-preview-wrap {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(245, 197, 66, 0.22) 0%, transparent 55%),
+      linear-gradient(155deg, #050b1f 0%, #0d2057 52%, #060d24 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 16px 14px 16px;
+    border: 2.5px solid #f5c542;
+    box-shadow: 0 12px 30px rgba(4, 9, 26, 0.45), inset 0 0 0 1px rgba(253, 224, 74, 0.35);
+    text-align: center;
+  }
+  .poster-preview-wrap::before,
+  .poster-preview-wrap::after {
+    content: "";
+    position: absolute;
+    width: 18px; height: 18px;
+    border: 2.5px solid #fde07a;
+    pointer-events: none;
+  }
+  .poster-preview-wrap::before { top: 7px; left: 7px; border-right: none; border-bottom: none; border-radius: 4px 0 0 0; }
+  .poster-preview-wrap::after  { top: 7px; right: 7px; border-left: none; border-bottom: none; border-radius: 0 4px 0 0; }
+  .poster-accent-A { border-color: #60a5fa; box-shadow: 0 12px 30px rgba(29, 111, 224, 0.35), inset 0 0 0 1px rgba(253, 224, 74, 0.45); }
+  .poster-accent-B { border-color: #4ade80; box-shadow: 0 12px 30px rgba(22, 148, 88, 0.35), inset 0 0 0 1px rgba(253, 224, 74, 0.45); }
+  .poster-accent-C { border-color: #2dd4bf; box-shadow: 0 12px 30px rgba(13, 148, 136, 0.35), inset 0 0 0 1px rgba(253, 224, 74, 0.45); }
+  .poster-accent-D { border-color: #fbbf24; box-shadow: 0 12px 30px rgba(217, 119, 6, 0.35), inset 0 0 0 1px rgba(253, 224, 74, 0.45); }
+  .poster-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    margin: 8px 0 10px 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(4, 9, 26, 0.48);
+    border: 1px solid rgba(245, 197, 66, 0.38);
+  }
+  .poster-hero-info { flex: 1; min-width: 0; }
+  .poster-hero-info .poster-title { margin: 0 0 3px 0; font-size: 20px; line-height: 1.15; }
+  .poster-hero-info .poster-meta { margin: 0; font-size: 11px; color: #bae6fd; }
+  .poster-owner-box {
+    display: flex; flex-direction: column; align-items: center; gap: 3px; flex-shrink: 0;
+  }
+  .poster-owner-avatar {
+    width: 62px; height: 62px; border-radius: 50%; object-fit: cover;
+    border: 2.5px solid #f5c542;
+    box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.22);
+    background: #0c193f;
+  }
+  .poster-owner-avatar-fb {
+    width: 62px; height: 62px; border-radius: 50%;
+    border: 2.5px solid #f5c542;
+    background: radial-gradient(circle at 35% 30%, #1e3a8a, #0b193d);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 26px; color: #fde07a;
+    box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.2);
+  }
+  .poster-owner-tag {
+    font-size: 8.5px; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase;
+    background: linear-gradient(135deg, #ffe58f, #d99b16); color: #071130;
+    padding: 1.5px 7px; border-radius: 99px; white-space: nowrap;
+  }
+  .poster-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(245, 197, 66, 0.7), transparent);
+    margin: 6px 0 9px 0;
+  }
+  .poster-owner-tools {
+    display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  @media print {
+    .poster-owner-tools { display: none !important; }
+    .poster-hero { padding: 7px 9px !important; margin: 5px 0 7px 0 !important; gap: 8px !important; }
+    .poster-hero-info .poster-title { font-size: 15px !important; }
+    .poster-hero-info .poster-meta { font-size: 9.5px !important; }
+    .poster-owner-avatar,
+    .poster-owner-avatar-fb { width: 46px !important; height: 46px !important; font-size: 20px !important; }
+    .poster-owner-tag { font-size: 7.5px !important; padding: 1px 5px !important; }
+  }
+
 </style>
 </head>
 <body>
@@ -1685,7 +1775,7 @@
   <div class="squads-wrap" id="squadsContainer"></div>
 
   <!-- MASTER PLAYER LIST -->
-  <div class="sec-hdr teal page-break">
+  <div class="sec-hdr teal page-break" id="masterSecHdr">
     <span>📋 MASTER PLAYER LIST (35 Players — Auto-Updated)</span>
     <div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;">
       <span id="masterCountMeta" style="font-size:11px;color:#fde68a;">0 / 35 Named</span>
@@ -1873,6 +1963,11 @@
       </select>
       <button class="btn btn-sm btn-teal" onclick="downloadPosterPNG()">⬇️ Download PNG</button>
     </div>
+    <div class="poster-owner-tools admin-only">
+      <button class="btn btn-sm btn-photo-pick" onclick="triggerOwnerPhotoUpload()">👑 Owner Photo</button>
+      <button class="btn btn-sm btn-photo-pick" onclick="openOwnerPhotoAdjustModal()">✂️ Crop Owner</button>
+      <button class="btn btn-sm btn-outline" onclick="removeOwnerPhoto()" style="height:30px;padding:0 9px;font-size:11px;">✕ Remove</button>
+    </div>
     <div class="poster-preview-wrap" id="posterPreview"></div>
     <div class="modal-foot">
       <button class="btn btn-outline" onclick="closeModal('posterModal')">Close</button>
@@ -1881,6 +1976,7 @@
 </div>
 
 <input type="file" id="playerPhotoInput" accept="image/*" style="display:none;" onchange="onPlayerPhotoFileSelected(this)">
+<input type="file" id="ownerPhotoInput" accept="image/*" style="display:none;" onchange="onOwnerPhotoFileSelected(this)">
 
 <!-- PLAYER PHOTO ADJUST MODAL -->
 <div class="modal-bg no-print" id="photoAdjustModal">
@@ -1948,10 +2044,9 @@
 <!-- CHAT BLOCKED POPUP MODAL -->
 <div class="modal-bg no-print" id="chatBlockedModal">
   <div class="modal" style="max-width:340px;text-align:center;">
-    <h3 style="color:#b91c1c;margin-bottom:8px;">🔒 Chat Blocked By Admin</h3>
-    <p style="margin:0 0 12px 0;font-size:13px;color:#334155;font-weight:700;">Admin ne abhi live chat band kiya hua hai. Jab Admin chat ON karega, tab aap message bhej sakenge.</p>
-    <div class="modal-foot" style="justify-content:center;">
-      <button class="btn btn-danger" onclick="closeModal('chatBlockedModal')">OK</button>
+    <h3 style="color:#b91c1c;margin:0 0 12px 0;">Chat Locked By Admin</h3>
+    <div class="modal-foot" style="justify-content:center;margin-top:0;">
+      <button class="btn btn-danger" onclick="closeModal('chatBlockedModal')">Close</button>
     </div>
   </div>
 </div>
@@ -1994,6 +2089,7 @@ function makeDefaultState() {
   return {
     settings: { purse: 200, maxPlayers: 10, defaultBase: 5, totalPlayers: 35, teamCount: 4 },
     teams: { A: "Team A", B: "Team B", C: "Team C", D: "Team D" },
+    ownerPhotos: { A: "", B: "", C: "", D: "" },
     mode: "random",
     currentPlayerId: null,
     players: players,
@@ -2031,6 +2127,7 @@ function loadState() {
         if (!parsed.liveBid.skips) parsed.liveBid.skips = { A: false, B: false, C: false, D: false };
         if (typeof parsed.masterMinimized !== "boolean") parsed.masterMinimized = true;
         if (!parsed.history) parsed.history = [];
+        if (!parsed.ownerPhotos || typeof parsed.ownerPhotos !== "object") parsed.ownerPhotos = { A: "", B: "", C: "", D: "" };
         return parsed;
       }
     }
@@ -2049,6 +2146,7 @@ function applyRemoteState(remote) {
   const arrPlayers = Array.isArray(remote.players) ? remote.players : Object.values(remote.players || {});
   state.settings = remote.settings || state.settings;
   state.teams = remote.teams || state.teams;
+  if (remote.ownerPhotos && typeof remote.ownerPhotos === "object") state.ownerPhotos = Object.assign({ A: "", B: "", C: "", D: "" }, remote.ownerPhotos);
   state.mode = remote.mode || state.mode;
   state.currentPlayerId = remote.currentPlayerId || null;
   if (arrPlayers.length) state.players = arrPlayers;
@@ -2057,7 +2155,7 @@ function applyRemoteState(remote) {
   if (Array.isArray(remote.auditLog)) state.auditLog = remote.auditLog;
   else if (remote.auditLog && typeof remote.auditLog === "object") state.auditLog = Object.values(remote.auditLog);
   state.chatEnabled = (remote.chatEnabled !== false);
-  state.masterMinimized = true;
+  state.masterMinimized = (typeof remote.masterMinimized === "boolean") ? remote.masterMinimized : true;
 
   const newBidKey = `${state.liveBid.playerId}_${state.liveBid.amount}_${state.liveBid.team}`;
   if (state.liveBid.amount > 0 && newBidKey !== lastKnownBidKey) {
@@ -2078,6 +2176,10 @@ function applyRemoteState(remote) {
   initialRemoteSyncDone = true;
   if (IS_ADMIN) saveState();
   renderAll();
+  if (IS_VIEWER && !viewerChatName) {
+    const m = document.getElementById("viewerNameModal");
+    if (m) m.classList.add("open");
+  }
   isApplyingRemote = false;
 }
 
@@ -3379,13 +3481,13 @@ function buildMasterMobileMetaHtml(p) {
 
 function renderMasterList() {
   const tbody = document.getElementById("masterTableBody");
-  if (!IS_ADMIN && state.masterMinimized) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">🔒 Master Player List hidden by Admin</td></tr>`;
+  if (state.masterMinimized) {
+    tbody.innerHTML = "";
     return;
   }
   const listToRender = IS_ADMIN ? state.players : state.players.filter(p => p.name && p.name.trim() !== "");
   if (!IS_ADMIN && listToRender.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">Waiting for Admin to add players...</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:18px;">Waiting for Admin to add players...</td></tr>`;
     return;
   }
   tbody.innerHTML = listToRender.map(p => {
@@ -3677,6 +3779,7 @@ function cleanStateForSync() {
   return {
     settings: state.settings,
     teams: state.teams,
+    ownerPhotos: state.ownerPhotos || { A: "", B: "", C: "", D: "" },
     mode: state.mode,
     currentPlayerId: state.currentPlayerId,
     players: state.players,
@@ -3715,9 +3818,19 @@ function pushStateToLive() {
 
 
 let chatMessages = [];
+if (IS_ADMIN && URL_PARAMS.get("fresh") !== "1" && URL_PARAMS.get("reset") !== "1") {
+  try {
+    const savedChat = JSON.parse(localStorage.getItem(STORAGE_KEY + "_chat") || "null");
+    if (Array.isArray(savedChat)) chatMessages = savedChat.slice(-120);
+  } catch (e) {}
+}
 let chatMinimized = true;
 let viewerChatName = "";
-try { viewerChatName = (localStorage.getItem("cma_viewer_name") || "").trim(); } catch (e) {}
+try {
+  // Per-tab session only so opening a viewer link always asks for the new viewer's name
+  localStorage.removeItem("cma_viewer_name");
+  viewerChatName = (sessionStorage.getItem("cma_viewer_name_tab") || "").trim();
+} catch (e) {}
 
 function getCurrentChatSender() {
   if (IS_ADMIN) return { name: "Admin", role: "admin", tag: "ADMIN" };
@@ -3727,12 +3840,12 @@ function getCurrentChatSender() {
 
 function promptViewerNameIfNeeded() {
   if (!IS_VIEWER) return;
-  if (!viewerChatName) {
-    const inp = document.getElementById("viewerNameInput");
-    if (inp) inp.value = "";
-    const m = document.getElementById("viewerNameModal");
-    if (m) m.classList.add("open");
-  }
+  if (viewerChatName) return;
+  const inp = document.getElementById("viewerNameInput");
+  if (inp) inp.value = "";
+  const m = document.getElementById("viewerNameModal");
+  if (m) m.classList.add("open");
+  setTimeout(() => { if (inp) inp.focus(); }, 80);
 }
 
 function saveViewerName() {
@@ -3743,10 +3856,15 @@ function saveViewerName() {
     return;
   }
   viewerChatName = nm.slice(0, 30);
-  try { localStorage.setItem("cma_viewer_name", viewerChatName); } catch (e) {}
+  try {
+    sessionStorage.setItem("cma_viewer_name_tab", viewerChatName);
+    localStorage.removeItem("cma_viewer_name");
+  } catch (e) {}
   closeModal("viewerNameModal");
+  const vb = document.getElementById("viewerBar");
+  if (vb) vb.textContent = `👁️ LIVE VIEWER MODE — ${viewerChatName} (Read-Only)`;
   renderChatBox();
-updateChatGateUI();
+  updateChatGateUI();
   showToast(`👋 Welcome ${viewerChatName}!`, false);
 }
 
@@ -3875,7 +3993,9 @@ function renderChatBox() {
 }
 
 function broadcastChatSync() {
-  if (!IS_ADMIN || !liveConnected) return;
+  if (!IS_ADMIN) return;
+  try { localStorage.setItem(STORAGE_KEY + "_chat", JSON.stringify(chatMessages.slice(-120))); } catch (e) {}
+  if (!liveConnected) return;
   const payload = { type: "CHAT_SYNC", messages: chatMessages.slice(-120) };
   hostConnections = hostConnections.filter(c => c.open);
   hostConnections.forEach(c => { try { c.send(payload); } catch (e) {} });
@@ -3900,7 +4020,7 @@ function updateChatGateUI() {
   const inp = document.getElementById("chatInput");
   const sendBtn = card ? card.querySelector(".chat-input-row button") : null;
   const lockBanner = document.getElementById("chatLockedBanner");
-  const lockedForUser = (!IS_ADMIN && !enabled);
+  const lockedForUser = (IS_VIEWER && !enabled);
   if (inp) {
     inp.disabled = false;
     inp.readOnly = lockedForUser;
@@ -3921,7 +4041,7 @@ function showChatBlockedPopup() {
 }
 
 function sendChatMessage() {
-  if (!IS_ADMIN && state.chatEnabled === false) {
+  if (IS_VIEWER && state.chatEnabled === false) {
     showChatBlockedPopup();
     return;
   }
@@ -4044,8 +4164,8 @@ function handleIncomingFromOwner(conn, msg) {
     conn.send({ type: "ACK", msg: "✕ You skipped this player." });
     showToast(`✕ ${state.teams[teamKey]} skipped current player.`, false);
   } else if (msg.type === "CHAT_MSG" && msg.msg && msg.msg.text) {
-    if (state.chatEnabled === false) {
-      try { conn.send({ type: "REJECT", reason: "Chat is OFF by Admin." }); } catch (e) {}
+    if (state.chatEnabled === false && msg.msg.role === "viewer") {
+      try { conn.send({ type: "REJECT", reason: "Chat Locked By Admin" }); } catch (e) {}
       return;
     }
     chatMessages.push({
@@ -4074,7 +4194,10 @@ function connectLive(autoParams = null) {
   liveConfig = { roomCode };
 
   if (CURRENT_ROLE === "admin") {
-    try { localStorage.setItem(STORAGE_KEY + "_livecfg", JSON.stringify(liveConfig)); } catch (e) {}
+    try {
+      localStorage.setItem(STORAGE_KEY + "_livecfg", JSON.stringify(liveConfig));
+      localStorage.setItem(STORAGE_KEY + "_chat", JSON.stringify(chatMessages.slice(-120)));
+    } catch (e) {}
     const rmIn = document.getElementById("roomCodeInput");
     if (rmIn) rmIn.value = roomCode;
     setSyncStatus("connecting", "Starting Room...");
@@ -4108,11 +4231,15 @@ function connectLive(autoParams = null) {
     peer.on("error", err => {
       console.error("PeerJS host error:", err);
       if (err.type === "unavailable-id") {
-        showToast("⚠️ Room code already in use! Naya code daal kar try karein.");
+        setSyncStatus("connecting", "Reclaiming Room...");
+        clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(() => {
+          if (CURRENT_ROLE === "admin" && !liveConnected) connectLive({ roomCode });
+        }, 1600);
       } else {
         showToast("⚠️ P2P error: " + (err.type || "Connection issue"));
+        setSyncStatus("offline", "Host Offline");
       }
-      setSyncStatus("offline", "Error");
     });
   } else {
     // Owner or Viewer connects to Admin host
@@ -4123,7 +4250,9 @@ function connectLive(autoParams = null) {
     });
     peer.on("error", err => {
       console.error("PeerJS client error:", err);
+      liveConnected = false;
       setSyncStatus("offline", "Host Offline");
+      if (IS_OWNER) renderOwnerDeck();
       scheduleClientReconnect(roomCode);
     });
   }
@@ -4154,7 +4283,8 @@ function connectToHost(roomCode) {
   });
   clientConn.on("close", () => {
     liveConnected = false;
-    setSyncStatus("connecting", "Reconnecting...");
+    setSyncStatus("offline", "Host Offline");
+    if (IS_OWNER) renderOwnerDeck();
     scheduleClientReconnect(roomCode);
   });
   clientConn.on("error", () => {
@@ -4222,6 +4352,7 @@ function initLiveFromUrlOrStorage() {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY + "_livecfg") || "null");
       if (saved && saved.roomCode) {
         document.getElementById("roomCodeInput").value = saved.roomCode;
+        connectLive({ roomCode: saved.roomCode });
       } else {
         document.getElementById("roomCodeInput").value = "AUC-" + Math.floor(1000 + Math.random() * 9000);
       }
@@ -4235,14 +4366,24 @@ function initLiveFromUrlOrStorage() {
 
 
 function updateMasterToggleUI() {
+  const hdr = document.getElementById("masterSecHdr");
   const card = document.getElementById("masterCard");
   const btn = document.getElementById("masterToggleBtn");
   const isMin = !!state.masterMinimized;
-  if (card) card.classList.toggle("minimized", isMin);
+  if (hdr) {
+    hdr.style.display = "flex";
+    hdr.classList.toggle("no-print", isMin);
+  }
+  if (card) {
+    card.classList.toggle("minimized", isMin);
+    card.style.display = isMin ? "none" : "block";
+    card.classList.toggle("no-print", isMin);
+  }
   if (btn) {
     if (!IS_ADMIN) {
       btn.style.display = "none";
     } else {
+      btn.style.display = "inline-flex";
       btn.textContent = isMin ? "➕ Maximize" : "➖ Minimize";
     }
   }
@@ -4344,16 +4485,32 @@ function openPosterModal() {
 }
 
 
+function getOwnerPhoto(teamKey) {
+  return (state.ownerPhotos && state.ownerPhotos[teamKey]) ? state.ownerPhotos[teamKey] : "";
+}
+
 function buildTeamPosterInnerHtml(k) {
   const st = getTeamStats(k);
   const tName = state.teams[k] || ("Team " + k);
+  const oPhoto = getOwnerPhoto(k);
+  const ownerHtml = `
+    <div class="poster-owner-box">
+      ${oPhoto ? `<img class="poster-owner-avatar" src="${oPhoto}" alt="Owner">` : `<span class="poster-owner-avatar-fb">👑</span>`}
+      <span class="poster-owner-tag">Owner</span>
+    </div>`;
   const items = st.squad.length
     ? st.squad.map((p, i) => `<li><span class="poster-p-left"><span>${i + 1}. ${esc(formatProName(p.name))}</span></span><span class="poster-p-right"><span class="poster-p-amt">₹${p.sold}</span>${p.photo ? `<img class="poster-p-avatar" src="${p.photo}" alt="">` : `<span class="poster-p-avatar-fb">🏏</span>`}</span></li>`).join("")
     : `<li style="justify-content:center;color:#94a3b8;">No players drafted yet</li>`;
   return `
-    <span class="poster-team-badge">OFFICIAL SQUAD POSTER</span>
-    <h4 class="poster-title">${esc(tName)}</h4>
-    <div class="poster-meta">${st.bought}/${state.settings.maxPlayers} Players • Spent: ₹${st.spent} • Purse Left: ₹${st.remPurse}</div>
+    <span class="poster-team-badge">🏆 OFFICIAL SQUAD POSTER</span>
+    <div class="poster-hero">
+      <div class="poster-hero-info">
+        <h4 class="poster-title">${esc(tName)}</h4>
+
+      </div>
+      ${ownerHtml}
+    </div>
+    <div class="poster-divider"></div>
     <ul class="poster-squad-list">${items}</ul>
     <div class="poster-foot"><span>Cricket Mega Auction</span><span>© Zeeshad</span></div>
   `;
@@ -4365,14 +4522,26 @@ function renderPrintPosters() {
   if (!grid) return;
   const activeKeys = getActiveTeamKeys();
   if (countEl) countEl.textContent = `${activeKeys.length} Teams`;
-  grid.innerHTML = activeKeys.map(k => `<div class="poster-preview-wrap">${buildTeamPosterInnerHtml(k)}</div>`).join("");
+  grid.innerHTML = activeKeys.map(k => `<div class="poster-preview-wrap poster-accent-${k}">${buildTeamPosterInnerHtml(k)}</div>`).join("");
 }
 
-window.addEventListener("beforeprint", renderPrintPosters);
+function syncMasterPrintVisibility() {
+  const hdr = document.getElementById("masterSecHdr");
+  const card = document.getElementById("masterCard");
+  const isMin = !!state.masterMinimized;
+  if (hdr) hdr.classList.toggle("no-print", isMin);
+  if (card) card.classList.toggle("no-print", isMin);
+}
+window.addEventListener("beforeprint", function() {
+  syncMasterPrintVisibility();
+  renderPrintPosters();
+});
 
 function renderPosterPreview() {
   const k = (document.getElementById("posterTeamSelect") || {}).value || "A";
-  document.getElementById("posterPreview").innerHTML = buildTeamPosterInnerHtml(k);
+  const box = document.getElementById("posterPreview");
+  box.className = "poster-preview-wrap poster-accent-" + k;
+  box.innerHTML = buildTeamPosterInnerHtml(k);
 }
 
 function downloadPosterPNG() {
@@ -4381,6 +4550,8 @@ function downloadPosterPNG() {
   const tName = state.teams[k] || ("Team " + k);
 
   const loadedPosterImgs = {};
+  let loadedOwnerImg = null;
+  const ownerPhotoUrl = getOwnerPhoto(k);
   const photoPlayers = st.squad.filter(p => p.photo);
 
   function renderAndExport() {
@@ -4449,31 +4620,66 @@ function downloadPosterPNG() {
     ctx.textBaseline = "middle";
     ctx.fillText("CRICKET TOURNAMENT AUCTION • OFFICIAL SQUAD", W / 2, 97);
 
-    // 3. Team Name
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "900 64px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(tName.toUpperCase(), W / 2, 180, W - 140);
-
-    // 4. Stats Summary Pill
-    ctx.fillStyle = "rgba(4, 9, 26, 0.58)";
-    ctx.strokeStyle = "rgba(147, 197, 253, 0.38)";
-    ctx.lineWidth = 1.5;
+    // 3. Decorated Hero Banner with Team Name + Owner Photo Medallion
+    const heroX = 78, heroY = 136, heroW = W - 156, heroH = 140;
+    ctx.fillStyle = "rgba(4, 9, 26, 0.56)";
+    ctx.strokeStyle = "rgba(245, 197, 66, 0.55)";
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(100, 228, W - 200, 48, 12);
+    ctx.roundRect(heroX, heroY, heroW, heroH, 20);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "#bae6fd";
-    ctx.font = "700 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+    // Owner Photo Medallion (Right inside hero)
+    const oR = 50;
+    const oCx = heroX + heroW - oR - 26;
+    const oCy = heroY + heroH / 2 - 4;
+    if (loadedOwnerImg) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(oCx, oCy, oR, 0, Math.PI * 2);
+      ctx.clip();
+      const oiw = loadedOwnerImg.naturalWidth || loadedOwnerImg.width || oR * 2;
+      const oih = loadedOwnerImg.naturalHeight || loadedOwnerImg.height || oR * 2;
+      const osc = Math.max((oR * 2) / oiw, (oR * 2) / oih);
+      ctx.drawImage(loadedOwnerImg, oCx - (oiw * osc) / 2, oCy - (oih * osc) / 2, oiw * osc, oih * osc);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "rgba(16, 33, 82, 0.9)";
+      ctx.beginPath();
+      ctx.arc(oCx, oCy, oR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fde07a";
+      ctx.font = "700 42px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("👑", oCx, oCy + 2);
+    }
+    ctx.strokeStyle = "#f5c542";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(oCx, oCy, oR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#f5c542";
+    ctx.beginPath();
+    ctx.roundRect(oCx - 42, oCy + oR - 14, 84, 22, 11);
+    ctx.fill();
+    ctx.fillStyle = "#071130";
+    ctx.font = "900 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(
-      `${st.bought}/${state.settings.maxPlayers} Players   •   Spent: ₹${st.spent}   •   Purse Left: ₹${st.remPurse}`,
-      W / 2,
-      252
-    );
+    ctx.fillText("OWNER", oCx, oCy + oR - 3);
+
+    // Team Name on left inside hero
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 56px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(tName.toUpperCase(), heroX + 28, heroY + heroH / 2, heroW - 180);
+
+
+
+
 
     // 5. Squad Rows (DRAWN EXACTLY ONCE — 2x ULTRA-HD)
     let py = listStartY;
@@ -4636,22 +4842,26 @@ function downloadPosterPNG() {
     }
   }
 
-  if (!photoPlayers.length) {
+  const totalToLoad = photoPlayers.length + (ownerPhotoUrl ? 1 : 0);
+  if (!totalToLoad) {
     renderAndExport();
     return;
   }
   let doneCount = 0;
+  function markDone() {
+    doneCount++;
+    if (doneCount >= totalToLoad) renderAndExport();
+  }
+  if (ownerPhotoUrl) {
+    const oIm = new Image();
+    oIm.onload = function() { loadedOwnerImg = oIm; markDone(); };
+    oIm.onerror = markDone;
+    oIm.src = ownerPhotoUrl;
+  }
   photoPlayers.forEach(p => {
     const im = new Image();
-    im.onload = function() {
-      loadedPosterImgs[p.id] = im;
-      doneCount++;
-      if (doneCount >= photoPlayers.length) renderAndExport();
-    };
-    im.onerror = function() {
-      doneCount++;
-      if (doneCount >= photoPlayers.length) renderAndExport();
-    };
+    im.onload = function() { loadedPosterImgs[p.id] = im; markDone(); };
+    im.onerror = markDone;
     im.src = p.photo;
   });
 }
@@ -4735,7 +4945,99 @@ function copyCurrentQrUrl() {
 
 
 let pendingPhotoPlayerId = null;
+let pendingOwnerPhotoTeamKey = null;
+let pendingPhotoMode = "player";
 let rawAdjustImage = null;
+
+function triggerOwnerPhotoUpload(teamKey) {
+  if (!IS_ADMIN) return;
+  const k = teamKey || (document.getElementById("posterTeamSelect") || {}).value || "A";
+  pendingPhotoMode = "owner";
+  pendingOwnerPhotoTeamKey = k;
+  const inp = document.getElementById("ownerPhotoInput");
+  if (inp) { inp.value = ""; inp.click(); }
+}
+
+function openOwnerPhotoAdjustModal(teamKey) {
+  if (!IS_ADMIN) return;
+  const k = teamKey || (document.getElementById("posterTeamSelect") || {}).value || "A";
+  const src = getOwnerPhoto(k);
+  if (!src) {
+    triggerOwnerPhotoUpload(k);
+    return;
+  }
+  pendingPhotoMode = "owner";
+  pendingOwnerPhotoTeamKey = k;
+  const img = new Image();
+  img.onload = function() {
+    rawAdjustImage = img;
+    document.getElementById("photoZoomRange").value = "1";
+    document.getElementById("photoPanXRange").value = "0";
+    document.getElementById("photoPanYRange").value = "0";
+    redrawPhotoAdjustCanvas();
+    document.getElementById("photoAdjustModal").classList.add("open");
+  };
+  img.onerror = function() { showToast("⚠️ Owner photo load nahi hua."); };
+  img.src = src;
+}
+
+function removeOwnerPhoto() {
+  if (!IS_ADMIN) return;
+  const k = (document.getElementById("posterTeamSelect") || {}).value || "A";
+  if (!state.ownerPhotos) state.ownerPhotos = { A: "", B: "", C: "", D: "" };
+  state.ownerPhotos[k] = "";
+  syncNow();
+  renderPosterPreview();
+  renderPrintPosters();
+  showToast(`✕ ${state.teams[k]} Owner photo removed.`);
+}
+
+function onOwnerPhotoFileSelected(inputEl) {
+  if (!IS_ADMIN || !pendingOwnerPhotoTeamKey) return;
+  const file = inputEl && inputEl.files && inputEl.files[0];
+  if (!file) return;
+  const objUrl = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = function() {
+    const maxLoadDim = 1600;
+    let w = img.naturalWidth || img.width || 1000;
+    let h = img.naturalHeight || img.height || 1000;
+    if (Math.max(w, h) > maxLoadDim) {
+      const ratio = maxLoadDim / Math.max(w, h);
+      const normCanvas = document.createElement("canvas");
+      normCanvas.width = Math.round(w * ratio);
+      normCanvas.height = Math.round(h * ratio);
+      const nctx = normCanvas.getContext("2d");
+      nctx.imageSmoothingEnabled = true;
+      nctx.imageSmoothingQuality = "high";
+      nctx.drawImage(img, 0, 0, normCanvas.width, normCanvas.height);
+      const normImg = new Image();
+      normImg.onload = function() {
+        URL.revokeObjectURL(objUrl);
+        rawAdjustImage = normImg;
+        document.getElementById("photoZoomRange").value = "1";
+        document.getElementById("photoPanXRange").value = "0";
+        document.getElementById("photoPanYRange").value = "0";
+        redrawPhotoAdjustCanvas();
+        document.getElementById("photoAdjustModal").classList.add("open");
+      };
+      normImg.src = normCanvas.toDataURL("image/jpeg", 0.92);
+    } else {
+      URL.revokeObjectURL(objUrl);
+      rawAdjustImage = img;
+      document.getElementById("photoZoomRange").value = "1";
+      document.getElementById("photoPanXRange").value = "0";
+      document.getElementById("photoPanYRange").value = "0";
+      redrawPhotoAdjustCanvas();
+      document.getElementById("photoAdjustModal").classList.add("open");
+    }
+  };
+  img.onerror = function() {
+    URL.revokeObjectURL(objUrl);
+    showToast("⚠️ Owner photo open nahi ho paya.");
+  };
+  img.src = objUrl;
+}
 
 function triggerPlayerPhotoUpload(pid) {
   if (!IS_ADMIN) return;
@@ -4744,6 +5046,7 @@ function triggerPlayerPhotoUpload(pid) {
     showToast("⚠️ Pehle Master List ya Stage se koi player select karein!");
     return;
   }
+  pendingPhotoMode = "player";
   pendingPhotoPlayerId = targetId;
   const inp = document.getElementById("playerPhotoInput");
   if (inp) { inp.value = ""; inp.click(); }
@@ -4757,6 +5060,7 @@ function openPhotoAdjustModal(pid) {
     triggerPlayerPhotoUpload(targetId);
     return;
   }
+  pendingPhotoMode = "player";
   pendingPhotoPlayerId = targetId;
   const img = new Image();
   img.onload = function() {
@@ -4858,8 +5162,11 @@ function redrawPhotoAdjustCanvas() {
 }
 
 function saveAdjustedPlayerPhoto() {
-  if (!IS_ADMIN || !pendingPhotoPlayerId || !rawAdjustImage) return;
+  if (!IS_ADMIN || !rawAdjustImage) return;
+  if (pendingPhotoMode === "player" && !pendingPhotoPlayerId) return;
+  if (pendingPhotoMode === "owner" && !pendingOwnerPhotoTeamKey) return;
   const pid = pendingPhotoPlayerId;
+  const ownerKey = pendingOwnerPhotoTeamKey;
   const iw = rawAdjustImage.naturalWidth || rawAdjustImage.width || 600;
   const ih = rawAdjustImage.naturalHeight || rawAdjustImage.height || 600;
   // Crisp HD output capped safely at 640px so large photos always save & sync reliably without QuotaExceededError
@@ -4888,24 +5195,34 @@ function saveAdjustedPlayerPhoto() {
 
   ctx.drawImage(rawAdjustImage, dx, dy, dw, dh);
 
-  const p = state.players.find(x => x.id === pid);
-  if (p) {
-    // High-quality WebP/JPEG fallback keeps base64 compact for localStorage & Firebase/P2P sync while staying razor-sharp
-    let dataUrl = outCanvas.toDataURL("image/png");
-    if (dataUrl.length > 350000) {
-      dataUrl = outCanvas.toDataURL("image/webp", 0.9);
-      if (!dataUrl.startsWith("data:image/webp")) {
-        dataUrl = outCanvas.toDataURL("image/jpeg", 0.9);
-      }
+  let dataUrl = outCanvas.toDataURL("image/png");
+  if (dataUrl.length > 350000) {
+    dataUrl = outCanvas.toDataURL("image/webp", 0.9);
+    if (!dataUrl.startsWith("data:image/webp")) {
+      dataUrl = outCanvas.toDataURL("image/jpeg", 0.9);
     }
-    p.photo = dataUrl;
-    syncNow();
-    renderSpotlightAndLiveStrip();
-    renderMasterList();
-    renderPrintPosters();
-    showToast(`📸 HD Circle Photo saved for ${p.id}. ${p.name || "Player"}!`);
   }
-  pendingPhotoPlayerId = null;
+  if (pendingPhotoMode === "owner" && ownerKey) {
+    if (!state.ownerPhotos) state.ownerPhotos = { A: "", B: "", C: "", D: "" };
+    state.ownerPhotos[ownerKey] = dataUrl;
+    syncNow();
+    renderPosterPreview();
+    renderPrintPosters();
+    showToast(`👑 HD Owner Photo saved for ${state.teams[ownerKey]}!`);
+    pendingOwnerPhotoTeamKey = null;
+  } else {
+    const p = state.players.find(x => x.id === pid);
+    if (p) {
+      p.photo = dataUrl;
+      syncNow();
+      renderSpotlightAndLiveStrip();
+      renderMasterList();
+      renderPrintPosters();
+      showToast(`📸 HD Circle Photo saved for ${p.id}. ${p.name || "Player"}!`);
+    }
+    pendingPhotoPlayerId = null;
+  }
+  pendingPhotoMode = "player";
   closeModal("photoAdjustModal");
 }
 
